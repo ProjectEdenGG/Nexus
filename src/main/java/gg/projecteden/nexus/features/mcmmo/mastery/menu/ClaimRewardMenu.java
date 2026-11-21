@@ -179,7 +179,7 @@ public class ClaimRewardMenu extends InventoryProvider {
 		ItemStack item;
 		String name = null;
 		if (reward instanceof TomeReward tomeReward)
-			item = new TomeItem(tomeReward.getTome(), TomeLevel.MASTER).toItemStack();
+			item = new TomeItem(tomeReward.getTome(), TomeLevel.MASTER, null).toItemStack();
 		else if (reward instanceof CustomEnchantReward customEnchantReward)
 			item = GemCommand.makeGem(customEnchantReward.getEnchant());
 		else {

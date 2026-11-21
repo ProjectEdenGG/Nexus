@@ -60,7 +60,6 @@ import org.bukkit.inventory.ItemStack;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Environments(value = Env.UPDATE)
@@ -157,7 +156,6 @@ public class McMMOPrestige extends Feature {
 		register(McMMOResetReward.builder().skill(PrimarySkillType.AXES)
 			.name("Tomahawk Upgrade")
 			.description("Upgrade an existing axe into a tomahawk, allowing you to throw it to damage mobs in front of you")
-			.icon(new ItemStack(Material.DIAMOND_AXE))
 			.item(TomahawkHandler.TEMPLATE)
 			.build());
 		register(TomeReward.builder().skill(PrimarySkillType.AXES)
@@ -245,7 +243,7 @@ public class McMMOPrestige extends Feature {
 			.enchant(Enchant.PLOUGH)
 			.build());
 		register(CustomEnchantReward.builder().skill(PrimarySkillType.HERBALISM)
-			.enchant(Enchant.MIDAS_CARROTS) // TODO - Midas' Touch
+			.enchant(Enchant.MIDAS_TOUCH)
 			.build());
 
 		// MACES
@@ -487,7 +485,7 @@ public class McMMOPrestige extends Feature {
 
 		@Override
 		public boolean give(Player player, boolean admin) {
-			player.getInventory().addItem(new TomeItem(tome, TomeLevel.MASTER).toItemStack());
+			player.getInventory().addItem(new TomeItem(tome, TomeLevel.MASTER, null).toItemStack());
 			player.closeInventory();
 			return true;
 		}

@@ -3,6 +3,7 @@ package gg.projecteden.nexus.features.mcmmo.mastery.skills.archery;
 import gg.projecteden.nexus.Nexus;
 import gg.projecteden.nexus.utils.BlockUtils;
 import gg.projecteden.nexus.utils.ItemBuilder;
+import gg.projecteden.nexus.utils.ItemBuilder.ItemSetting;
 import gg.projecteden.nexus.utils.ItemUtils;
 import gg.projecteden.nexus.utils.MaterialTag;
 import lombok.Getter;
@@ -31,6 +32,7 @@ public class HeliosBow implements Listener {
 	private static final ItemStack item = new ItemBuilder(Material.BOW)
 		.name("&6Helios Bow")
 		.model("survival/mcmmoreset/skills/archery/helios_bow")
+		.setting(ItemSetting.TOOL_MODIFICATION_TABLE_REJECT, true)
 		.build();
 
 	@EventHandler

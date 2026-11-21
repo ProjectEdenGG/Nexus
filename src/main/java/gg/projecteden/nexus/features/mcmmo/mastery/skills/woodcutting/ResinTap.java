@@ -15,6 +15,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.Vector;
 
 public class ResinTap extends WallThing implements TickableDecoration, Listener {
 
@@ -46,7 +47,7 @@ public class ResinTap extends WallThing implements TickableDecoration, Listener 
 			return;
 
 		Location loc = itemFrame.getLocation().toCenterLocation();
-		loc.getWorld().dropItem(loc, new ItemStack(Material.RESIN_CLUMP));
+		loc.getWorld().dropItem(loc, new ItemStack(Material.RESIN_CLUMP), i -> i.setVelocity(new Vector(0, 0, 0)));
 	}
 
 	@EventHandler

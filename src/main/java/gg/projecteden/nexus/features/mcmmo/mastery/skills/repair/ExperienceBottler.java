@@ -13,9 +13,12 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -31,7 +34,7 @@ public final class ExperienceBottler implements Listener {
 
 	private static ItemStack setStoredXp(ItemStack itemStack, int points) {
 		int level = level(points);
-		return new ItemBuilder(itemStack, true)
+		ItemStack item = new ItemBuilder(itemStack, true)
 			.resetLore()
 			.lore("&3Stored XP: &aLv. " + level)
 			.lore("")
@@ -39,6 +42,14 @@ public final class ExperienceBottler implements Listener {
 			.lore("&eShift + Left Click to withdraw")
 			.pdc(pdc -> pdc.set(STORED_XP_KEY, PersistentDataType.INTEGER, points))
 			.build();
+
+		ItemMeta meta = item.getItemMeta();
+		CustomModelDataComponent cmd = meta.getCustomModelDataComponent();
+		cmd.setFlags(List.of(level != 0));
+		meta.setCustomModelDataComponent(cmd);
+		item.setItemMeta(meta);
+
+		return item;
 	}
 
 	@EventHandler(priority = EventPriority.HIGHEST)

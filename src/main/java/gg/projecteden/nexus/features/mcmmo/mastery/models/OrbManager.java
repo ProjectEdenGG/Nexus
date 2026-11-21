@@ -42,6 +42,8 @@ public abstract class OrbManager<T extends Entity> implements Listener {
 
 	public abstract long getCooldownTicks();
 
+	public abstract int getHeadDBId();
+
 	public abstract void handle(T entity);
 
 	public abstract Class<T> getEntityClass();

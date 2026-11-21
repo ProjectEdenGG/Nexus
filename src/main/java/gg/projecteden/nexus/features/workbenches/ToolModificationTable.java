@@ -18,6 +18,7 @@ import gg.projecteden.nexus.features.recipes.models.builders.RecipeBuilder;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.features.resourcepack.models.font.InventoryTexture;
 import gg.projecteden.nexus.utils.ItemBuilder;
+import gg.projecteden.nexus.utils.ItemBuilder.ItemSetting;
 import gg.projecteden.nexus.utils.ItemUtils;
 import gg.projecteden.nexus.utils.MaterialTag;
 import gg.projecteden.nexus.utils.PlayerUtils;
@@ -149,6 +150,7 @@ public class ToolModificationTable extends CustomBench implements ICraftableCust
 
 			ItemStack item = event.getClickedInventory().getItem(event.getSlot());
 			if (isNullOrAir(item)) return;
+			if (ItemSetting.TOOL_MODIFICATION_TABLE_REJECT.of(item)) return;
 
 			if (EquipmentSkinType.isApplicable(item) || StatTrack.isApplicableItem(item)) {
 				tool = item.clone();
@@ -211,6 +213,8 @@ public class ToolModificationTable extends CustomBench implements ICraftableCust
 						e -> {
 							ItemStack item = e.getPlayer().getItemOnCursor();
 							if (isNullOrAir(item))
+								return;
+							if (ItemSetting.TOOL_MODIFICATION_TABLE_REJECT.of(item))
 								return;
 
 							if (EquipmentSkinType.isApplicable(item) || StatTrack.isApplicableItem(item)) {

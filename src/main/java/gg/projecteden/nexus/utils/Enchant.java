@@ -19,7 +19,7 @@ import gg.projecteden.nexus.features.customenchants.enchants.GlowingEnchant;
 import gg.projecteden.nexus.features.customenchants.enchants.GracefulStepEnchant;
 import gg.projecteden.nexus.features.customenchants.enchants.GroundPoundEnchant;
 import gg.projecteden.nexus.features.customenchants.enchants.MagnetEnchant;
-import gg.projecteden.nexus.features.customenchants.enchants.MidasCarrotsEnchant;
+import gg.projecteden.nexus.features.customenchants.enchants.MidasTouchEnchant;
 import gg.projecteden.nexus.features.customenchants.enchants.OrbseekerEnchant;
 import gg.projecteden.nexus.features.customenchants.enchants.OverchargeEnchant;
 import gg.projecteden.nexus.features.customenchants.enchants.PloughEnchant;
@@ -252,7 +252,7 @@ public class Enchant {
 
 	// TODO: DESCRIBE
 	@Unreleased
-	public static final Enchantment MIDAS_CARROTS = CustomEnchants.get(MidasCarrotsEnchant.class);
+	public static final Enchantment MIDAS_TOUCH = CustomEnchants.get(MidasTouchEnchant.class);
 
 	// TODO: DESCRIBE
 	@Unreleased

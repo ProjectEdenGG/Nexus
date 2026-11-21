@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.crates.gemcrafter;
 
+import gg.projecteden.nexus.Nexus;
 import gg.projecteden.nexus.utils.Enchant;
 import gg.projecteden.nexus.utils.ItemBuilder;
 import gg.projecteden.nexus.utils.ItemBuilder.Model;
@@ -10,9 +11,11 @@ import lombok.Getter;
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -20,8 +23,11 @@ import java.util.concurrent.atomic.AtomicReference;
 @AllArgsConstructor
 public class TomeItem {
 
+	static final NamespacedKey KEY = new NamespacedKey(Nexus.getInstance(), "tome_enchant");
+
 	private TomeType type;
 	private TomeLevel level;
+	private Enchantment enchantment;
 
 	public ItemStack toItemStack() {
 		return new ItemBuilder(Material.LEATHER_HORSE_ARMOR)
@@ -41,7 +47,11 @@ public class TomeItem {
 		TomeType type = TomeType.fromTome(item, level);
 		if (type == null) return null;
 
-		return new TomeItem(type, level);
+		Enchantment enchantment = null;
+		if (item.getPersistentDataContainer().has(KEY))
+			enchantment = type.enchantments[item.getPersistentDataContainer().get(KEY, PersistentDataType.INTEGER)];
+
+		return new TomeItem(type, level, enchantment);
 	}
 
 	@Getter
@@ -75,6 +85,10 @@ public class TomeItem {
 					return type;
 			return null;
 		}
+	}
+
+	public Enchantment getSelectedEnchant() {
+		return enchantment;
 	}
 
 	public enum TomeLevel {

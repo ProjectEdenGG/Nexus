@@ -17,7 +17,11 @@ public class CombatOrb extends OrbManager<Player> {
 
 	@Override
 	public ItemStack getItem() {
-		return new ItemBuilder(Material.PAPER).maxStackSize(1).model("survival/mcmmoreset/skills/swords/combat_orb").build();
+		return new ItemBuilder(Material.PAPER)
+			.maxStackSize(1)
+			.model("survival/mcmmoreset/skills/swords/combat_orb")
+			.name("&eCombat Orb")
+			.build();
 	}
 
 	@Override
@@ -43,6 +47,11 @@ public class CombatOrb extends OrbManager<Player> {
 	@Override
 	public long getCooldownTicks() {
 		return TickTime.MINUTE.x(2);
+	}
+
+	@Override
+	public int getHeadDBId() {
+		return 700;
 	}
 
 	@Override

@@ -3,6 +3,7 @@ package gg.projecteden.nexus.features.mcmmo.mastery.skills.unarmed;
 import gg.projecteden.nexus.Nexus;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.utils.ItemBuilder;
+import gg.projecteden.nexus.utils.ItemBuilder.ItemSetting;
 import gg.projecteden.nexus.utils.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -32,6 +33,7 @@ public class GrapplingHook implements Listener {
 	public static final ItemStack ITEM = new ItemBuilder(Material.FISHING_ROD)
 		.model(ItemModelType.GRAPPLING_HOOK)
 		.name("&eGrappling Hook")
+		.setting(ItemSetting.TOOL_MODIFICATION_TABLE_REJECT, true)
 		.unbreakable()
 		.build();
 

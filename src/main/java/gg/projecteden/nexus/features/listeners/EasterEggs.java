@@ -17,17 +17,21 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import org.bukkit.Color;
+import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.FireworkMeta;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -261,13 +265,6 @@ public class EasterEggs implements Listener {
 
 		// Operators
 
-		CYN(new StaffEasterEggBuilder("1d70383f-21ba-4b8b-a0b4-6c327fbdade1")
-			.food(Material.GOLD_NUGGET)
-			.burpSound(Sound.ENTITY_PIGLIN_ADMIRING_ITEM)
-		),
-
-		// Moderators
-
 		VALK(new StaffEasterEggBuilder("d1729990-0ad4-4db8-8a95-779128e9fa1a")
 			.food(Material.PINK_PETALS)
 			.eatSound(Sound.ENTITY_SHULKER_AMBIENT)
@@ -275,49 +272,37 @@ public class EasterEggs implements Listener {
 			.burpSound(Sound.ENTITY_LIGHTNING_BOLT_THUNDER)
 		),
 
-		GHAST(new StaffEasterEggBuilder("e938d0d1-3b7e-4b76-bf11-75d67ae0e5d6")
-			.food(MaterialTag.MUSHROOMS.getValues())
-			.eatSound(Sound.ENTITY_GHAST_AMBIENT)
-			.burpSound(Sound.ENTITY_HAPPY_GHAST_HARNESS_GOGGLES_DOWN)
+		AX(new StaffEasterEggBuilder("a62d505d-65ae-4c99-839b-217a13f1b05b")
+			.food(Material.BOOK)
+			.burpSound(Sound.ENTITY_ENDER_DRAGON_AMBIENT)
 		),
+
+		// Moderators
 
 		ESIAN(new StaffEasterEggBuilder("d46a0268-a11d-46cd-8151-2e1d9f0d6ee6")
 			.food(MaterialTag.RAILS.getValues())
 			.burpSound(new SoundBuilder(CustomSound.TRAIN_WHISTLE).volume(0.2))
 		),
 
-		AX(new StaffEasterEggBuilder("a62d505d-65ae-4c99-839b-217a13f1b05b")
-			.food(Material.BOOK)
-			.burpSound(Sound.ENTITY_ENDER_DRAGON_AMBIENT)
-		),
+		MARSHY(new StaffEasterEggBuilder("a7fa3c9c-d3cb-494e-bff6-8b6d416b18e3")
+			.food(Material.STONE_BRICKS)
+			.burpSound(Sound.ENTITY_FIREWORK_ROCKET_LAUNCH)
+			.burpEffect((player, itemStack) -> {
+				player.getWorld().spawn(player.getLocation(), Firework.class, firework -> {
+					FireworkMeta meta = firework.getFireworkMeta();
+					meta.addEffect(FireworkEffect.builder()
+						.with(FireworkEffect.Type.BALL_LARGE)
+						.withColor(Color.fromRGB(136, 0, 255))
+						.withFade(Color.BLUE)
+						.flicker(true)
+						.build());
 
-		// Architects
-
-		POWER(new StaffEasterEggBuilder("79f66fc9-a975-4043-8b6d-b4823182de62")
-			.food(MaterialTag.FLOWERS.getValues())
-			.rejectFood(Set.of(Material.WITHER_ROSE, Material.TORCHFLOWER))
-			.rejectEffect((player, itemStack) -> {
-				double health = player.getHealth();
-				switch (itemStack.getType()) {
-					case WITHER_ROSE -> {
-						PlayerUtils.send(player, "Wither Rose");
-						player.damage(1);
-						Tasks.wait(TickTime.TICK.x(5), () -> player.setHealth(health));
-					}
-					case TORCHFLOWER -> {
-						PlayerUtils.send(player, "Torchflower");
-						player.setFireTicks((int) TickTime.SECOND.x(2));
-						Tasks.wait(TickTime.SECOND.x(2.5), () -> player.setHealth(health));
-					}
-				}
+					firework.setFireworkMeta(meta);
+				});
 			})
 		),
 
-		HOOTS(new StaffEasterEggBuilder("4f06f692-0b42-4706-9193-bcc716ce5936")
-			.food(Material.GLOWSTONE_DUST)
-			.eatSound(Sound.BLOCK_RESPAWN_ANCHOR_CHARGE)
-			.burpSound(new SoundBuilder(CustomSound.WEATHER_THUNDER).pitch(2))
-		),
+		// Architects
 
 		// Builders
 

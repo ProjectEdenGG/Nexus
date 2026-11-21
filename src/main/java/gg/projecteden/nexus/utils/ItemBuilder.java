@@ -943,7 +943,12 @@ public class ItemBuilder implements Cloneable, Supplier<ItemStack> {
 		/**
 		 * Whether an item can be auto deposited with AutoInventory
 		 */
-		AUTODEPOSITABLE(true)
+		AUTODEPOSITABLE(true),
+		/**
+		 * Whether an item can be inserted into a Tool Modification Table
+		 * Useful for tools/armor with custom textures that should be ignored
+		 */
+		TOOL_MODIFICATION_TABLE_REJECT(false),
 		;
 
 		private final boolean orDefault;

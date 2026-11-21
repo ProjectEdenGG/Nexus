@@ -54,7 +54,7 @@ public enum ItemModelType {
 	EXPLOSIVE_DEVICE_SUCCESS("survival/mcmmoreset/skills/mining/explosive_device/success"),
 	HORSE_INVENTORY_PET("survival/mcmmoreset/skills/taming/horse_pet"),
 	CAT_INVENTORY_PET("survival/mcmmoreset/skills/taming/cat_pet"),
-	POSEIDONS_TRIDENT("survival/mcmmoreset/skills/trident/poseidons_trident"),
+	POSEIDONS_TRIDENT("survival/mcmmoreset/skills/tridents/poseidons_trident"),
 	EXTENDO_ARM("survival/mcmmoreset/skills/unarmed/extendo_arm"),
 	GRAPPLING_HOOK("survival/mcmmoreset/skills/unarmed/grappling_hook"),
 	RESIN_TAP("survival/mcmmoreset/skills/woodcutting/resin_tap"),

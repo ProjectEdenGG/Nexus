@@ -3,6 +3,7 @@ package gg.projecteden.nexus.features.crates.gemcrafter;
 import gg.projecteden.nexus.features.crates.CrateHandler;
 import gg.projecteden.nexus.features.crates.gemcrafter.TomeItem.TomeLevel;
 import gg.projecteden.nexus.features.crates.gemcrafter.TomeItem.TomeType;
+import gg.projecteden.nexus.framework.exceptions.postconfigured.CrateOpeningException;
 import gg.projecteden.nexus.models.crate.CrateConfig.CrateLoot;
 import gg.projecteden.nexus.models.crate.CrateType;
 import gg.projecteden.nexus.utils.AdventureUtils;
@@ -42,6 +43,9 @@ public class GemCrafterHandler extends CrateHandler {
 		TomeItem tome = TomeItem.of(key);
 		if (tome == null) return null;
 
+		if (tome.getLevel() == TomeLevel.MASTER && tome.getSelectedEnchant() == null)
+			throw new CrateOpeningException("The enchantment for this tome has not been selected. Right click the tome to select the enchant");
+
 		Enchantment enchantment = RandomUtils.randomElement(tome.getType().getEnchantments());
 		// Weight only unbreaking
 		if (tome.getType() == TomeType.DURABILITY)
@@ -49,6 +53,9 @@ public class GemCrafterHandler extends CrateHandler {
 				enchantment = Enchantment.MENDING;
 			else
 				enchantment = Enchantment.UNBREAKING;
+
+		if (tome.getEnchantment() != null)
+			enchantment = tome.getEnchantment();
 
 		int maxLevel = enchantment.getMaxLevel();
 		maxLevel = Math.clamp(maxLevel, 1, 5);

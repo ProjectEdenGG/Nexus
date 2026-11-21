@@ -12,7 +12,11 @@ public class FishingOrb extends OrbManager<FishHook> {
 
 	@Override
 	public ItemStack getItem() {
-		return new ItemBuilder(Material.PAPER).maxStackSize(1).model("survival/mcmmoreset/skills/fishing/fishing_orb").build();
+		return new ItemBuilder(Material.PAPER)
+			.maxStackSize(1)
+			.model("survival/mcmmoreset/skills/fishing/fishing_orb")
+			.name("&eFishing Orb")
+			.build();
 	}
 
 	@Override
@@ -38,6 +42,11 @@ public class FishingOrb extends OrbManager<FishHook> {
 	@Override
 	public long getCooldownTicks() {
 		return TickTime.MINUTE.x(5);
+	}
+
+	@Override
+	public int getHeadDBId() {
+		return 13355;
 	}
 
 	@Override
