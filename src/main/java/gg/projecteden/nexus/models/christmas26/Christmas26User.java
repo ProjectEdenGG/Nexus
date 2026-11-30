@@ -1,0 +1,81 @@
+package gg.projecteden.nexus.models.christmas26;
+
+import dev.morphia.annotations.Converters;
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
+import gg.projecteden.api.mongodb.serializers.LocalDateTimeConverter;
+import gg.projecteden.api.mongodb.serializers.UUIDConverter;
+import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.Christmas26Challenge;
+import gg.projecteden.nexus.framework.interfaces.PlayerOwnedObject;
+import gg.projecteden.nexus.framework.persistence.serializer.mongodb.LocationConverter;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+@Data
+@Entity(value = "christmas26_user", noClassnameStored = true)
+@NoArgsConstructor
+@RequiredArgsConstructor
+@Converters({UUIDConverter.class, LocationConverter.class, LocalDateTimeConverter.class})
+public class Christmas26User implements PlayerOwnedObject {
+	@Id
+	@NonNull
+	private UUID uuid;
+
+	private ChallengeProgress[] activeChallenges = { new ChallengeProgress(Christmas26Challenge.SPRUCE_LOGS), null, null, null, null };
+	private List<CompletedChallenge> completedChallenges = new ArrayList<>();
+	private Location lastLocation;
+	private LocalDateTime lastUseWarpStone;
+	private boolean givenWarpStone;
+
+	@NoArgsConstructor
+	@RequiredArgsConstructor
+	@Getter
+	public static class ChallengeProgress {
+		@NonNull
+		private Christmas26Challenge challenge;
+		private int gatheredAmount = 0;
+		private final Set<Material> gatheredMaterials = new HashSet<>();
+
+		public int collect(int amount) {
+			int remaining = Math.max(0, challenge.getTotalAmount() - gatheredAmount);
+			int collected = Math.min(amount, remaining);
+			gatheredAmount += collected;
+			return collected;
+		}
+
+		public int collect(ItemStack item) {
+			if (isComplete() || !gatheredMaterials.add(item.getType()))
+				return 0;
+
+			gatheredAmount = gatheredMaterials.size();
+			return 1;
+		}
+
+		public boolean isComplete() {
+			return gatheredAmount >= challenge.getTotalAmount();
+		}
+	}
+
+	@Getter
+	@AllArgsConstructor
+	@NoArgsConstructor
+	public static class CompletedChallenge {
+		private Christmas26Challenge challenge;
+		private LocalDateTime completedTime;
+	}
+
+}

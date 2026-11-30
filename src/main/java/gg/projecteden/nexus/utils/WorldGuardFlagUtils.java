@@ -140,6 +140,7 @@ public class WorldGuardFlagUtils {
 		BLOCK_GROW(registerFlag(new StateFlag("block-grow", false))),
 		BLOCK_FADE(registerFlag(new StateFlag("block-fade", false))),
 		SWEET_BERRY_BUSH_DAMAGE(registerFlag(new StateFlag("sweet-berry-bush-damage", false))),
+		ENTITY_PATHFIND(registerFlag(new StateFlag("entity-pathfind", true))),
 		;
 
 		public final Flag<?> flag;

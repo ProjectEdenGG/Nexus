@@ -1,5 +1,7 @@
+
 package gg.projecteden.nexus.features.listeners;
 
+import com.destroystokyo.paper.event.entity.EntityPathfindEvent;
 import com.sk89q.worldguard.protection.flags.Flags;
 import com.sk89q.worldguard.protection.flags.StateFlag.State;
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
@@ -24,6 +26,7 @@ import gg.projecteden.nexus.utils.Utils.ActionGroup;
 import gg.projecteden.nexus.utils.WorldGuardFlagUtils;
 import gg.projecteden.nexus.utils.WorldGuardFlagUtils.CustomFlags;
 import gg.projecteden.nexus.utils.WorldGuardUtils;
+import io.papermc.paper.event.entity.EntityMoveEvent;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -34,7 +37,10 @@ import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemFrame;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Spider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -49,6 +55,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.hanging.HangingBreakEvent;
 import org.bukkit.event.hanging.HangingBreakEvent.RemoveCause;
@@ -57,6 +64,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -446,6 +454,47 @@ public class WorldGuardFlags implements Listener {
 			return;
 
 		event.setCancelled(true);
+	}
+
+	@EventHandler
+	public void on(EntityPathfindEvent event) {
+		if (!(event.getEntity() instanceof Monster)) return;
+		Location loc = event.getTargetEntity() == null ? event.getLoc() : event.getTargetEntity().getLocation();
+		if (WorldGuardFlagUtils.query(loc, CustomFlags.ENTITY_PATHFIND) != State.DENY) return;
+		event.setCancelled(true);
+		((Monster) event.getEntity()).setTarget(null);
+	}
+
+	@EventHandler
+	public void onTarget(EntityTargetLivingEntityEvent event) {
+		if (!(event.getTarget() instanceof Monster)) return;
+		Location targetLoc = event.getTarget().getLocation();
+		if (WorldGuardFlagUtils.query(targetLoc, CustomFlags.ENTITY_PATHFIND) != State.DENY) return;
+		event.setCancelled(true);
+	}
+
+	@EventHandler(ignoreCancelled = true)
+	public void on(EntityMoveEvent event) {
+		if (!(event.getEntity() instanceof Monster monster) || !event.hasChangedBlock()) return;
+
+		Location from = event.getFrom();
+		Location to = event.getTo();
+
+		if (WorldGuardFlagUtils.query(to, CustomFlags.ENTITY_PATHFIND) != State.DENY) return;
+		if (WorldGuardFlagUtils.query(from, CustomFlags.ENTITY_PATHFIND) == State.DENY) return;
+
+		Location corrected = from.clone();
+		corrected.setY(Math.min(from.getY(), to.getY()));
+
+		if (corrected.getBlockY() != from.getBlockY() && WorldGuardFlagUtils.query(corrected, CustomFlags.ENTITY_PATHFIND) == State.DENY)
+			corrected.setY(from.getY());
+
+		to.setX(corrected.getX());
+		to.setY(corrected.getY());
+		to.setZ(corrected.getZ());
+
+		double downwardVelocity = monster.isOnGround() ? 0.0 : Math.min(monster.getVelocity().getY(), -0.08);
+		monster.setVelocity(new Vector(0.0, downwardVelocity, 0.0));
 	}
 
 }

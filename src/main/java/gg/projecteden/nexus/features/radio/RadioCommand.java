@@ -49,6 +49,13 @@ public class RadioCommand extends CustomCommand {
 			user = userService.get(player());
 	}
 
+	@Path("list")
+	@Permission(Group.ADMIN)
+	void list() {
+		send(PREFIX + "Radios:");
+		config.getRadios().forEach(radio -> send("&e- &3" + radio.getId()));
+	}
+
 	@Path("join [radio]")
 	@Description("Join a radio")
 	void joinRadio(Radio radio) {

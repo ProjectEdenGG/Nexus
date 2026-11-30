@@ -98,6 +98,7 @@ public class TomeItem {
 
 		public static TomeLevel fromTome(ItemStack tome) {
 			String model = Model.of(tome);
+			if (model == null) return null;
 			for (TomeLevel level : values())
 				if (model.contains(level.name().toLowerCase()))
 					return level;

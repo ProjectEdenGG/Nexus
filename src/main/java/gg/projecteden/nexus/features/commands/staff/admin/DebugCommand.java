@@ -32,7 +32,7 @@ public class DebugCommand extends CustomCommand {
 
 	@Path("type <type> [state] [player]")
 	@Description("Toggle debug for a specific type and player")
-	void type(DebugType type, Boolean state, @Arg("self") Player player) {
+	void type(DebugType type, Boolean state, Player player) {
 		if (player == null) {
 			if (state == null)
 				state = !Debug.isEnabled(type);

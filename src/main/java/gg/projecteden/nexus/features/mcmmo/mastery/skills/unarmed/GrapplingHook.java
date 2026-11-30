@@ -1,5 +1,7 @@
 package gg.projecteden.nexus.features.mcmmo.mastery.skills.unarmed;
 
+import com.gmail.nossr50.datatypes.skills.PrimarySkillType;
+import com.gmail.nossr50.events.experience.McMMOPlayerExperienceEvent;
 import gg.projecteden.nexus.Nexus;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.utils.ItemBuilder;
@@ -82,10 +84,17 @@ public class GrapplingHook implements Listener {
 		event.setCancelled(true);
 	}
 
-	@EventHandler(priority = EventPriority.HIGHEST)
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onFallDamage(EntityDamageEvent event) {
 		if (event.getCause() == DamageCause.FALL && event.getEntity() instanceof Player player && clearFallProtection(player))
 			event.setCancelled(true);
+	}
+
+	@EventHandler
+	public void onMcmmoGain(McMMOPlayerExperienceEvent event) {
+		if (event.getSkill() != PrimarySkillType.ACROBATICS) return;
+		if (!fallProtection.containsKey(event.getPlayer())) return;
+		event.setCancelled(true);
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

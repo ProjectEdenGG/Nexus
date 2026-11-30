@@ -39,6 +39,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -53,6 +54,10 @@ public class BlockUtils {
 
 	public static Queue<Location> createDistanceSortedQueue(Location origin) {
 		return new PriorityQueue<>((loc1, loc2) -> (int) (loc1.distanceSquared(origin) - loc2.distanceSquared(origin)));
+	}
+
+	public static Queue<Location> createBottomToTopQueue() {
+		return new PriorityQueue<>(Comparator.comparingDouble(Location::getY));
 	}
 
 	public static void updateBlockProperty(Block block, String key, String newValue) {

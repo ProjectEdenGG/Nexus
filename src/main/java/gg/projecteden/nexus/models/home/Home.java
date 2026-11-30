@@ -56,6 +56,10 @@ public class Home implements PlayerOwnedObject, OptionalLocation {
 
 		if (WorldGroup.EVENTS.contains(location.getWorld()) && !getOwner().getRank().isStaff())
 			throw new InvalidInputException("&cYou cannot set a home in this world");
+		if (WorldGroup.MINIGAMES.contains(location.getWorld()) && !getOwner().getRank().isStaff())
+			throw new InvalidInputException("&cYou cannot set a home in this world");
+		if (WorldGroup.CHRISTMAS_26.contains(location.getWorld()))
+			throw new InvalidInputException("&cYou cannot set a home in this world");
 
 		validateName(name);
 

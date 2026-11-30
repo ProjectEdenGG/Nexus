@@ -99,11 +99,16 @@ public class Nerd extends gg.projecteden.api.mongodb.models.nerd.Nerd implements
 	@PreLoad
 	void preLoad(DBObject dbObject) {
 		List<String> visitedWorldGroups = (List<String>) dbObject.get("visitedWorldGroups");
-		if (visitedWorldGroups != null && visitedWorldGroups.remove("ONEBLOCK"))
-			visitedWorldGroups.add("SKYBLOCK");
+		if (visitedWorldGroups != null) {
+			if (visitedWorldGroups.remove("ONEBLOCK"))
+				visitedWorldGroups.add("SKYBLOCK");
+			dbObject.put("visitedWorldGroups", visitedWorldGroups);
+		}
 		List<String> visitedSubWorldGroups = (List<String>) dbObject.get("visitedSubWorldGroups");
-		if (visitedSubWorldGroups != null && visitedSubWorldGroups.remove("LEGACY"))
+		if (visitedSubWorldGroups != null && visitedSubWorldGroups.remove("LEGACY")) {
 			visitedSubWorldGroups.add("LEGACY1");
+			dbObject.put("visitedSubWorldGroups", visitedSubWorldGroups);
+		}
 
 		List<String> pronouns = (List<String>) dbObject.get("pronouns");
 		if (!Nullables.isNullOrEmpty(pronouns)) {

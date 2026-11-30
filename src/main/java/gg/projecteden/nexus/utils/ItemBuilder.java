@@ -25,6 +25,10 @@ import gg.projecteden.nexus.models.skincache.SkinCache;
 import gg.projecteden.nexus.utils.SymbolBanner.Symbol;
 import gg.projecteden.nexus.utils.nms.NMSUtils;
 import gg.projecteden.parchment.HasOfflinePlayer;
+import io.papermc.paper.datacomponent.DataComponentBuilder;
+import io.papermc.paper.datacomponent.DataComponentType;
+import io.papermc.paper.datacomponent.DataComponentType.Valued;
+import io.papermc.paper.datacomponent.item.Consumable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NonNull;
@@ -442,7 +446,16 @@ public class ItemBuilder implements Cloneable, Supplier<ItemStack> {
 		return this;
 	}
 
-	@AllArgsConstructor
+    public <T> ItemBuilder component(DataComponentType.Valued<T> type, final T value) {
+		if (itemMeta != null)
+			itemStack.setItemMeta(itemMeta);
+
+		itemStack.setData(type, value);
+		itemMeta = itemStack.getItemMeta();
+		return this;
+    }
+
+    @AllArgsConstructor
 	public enum ItemFlags {
 		HIDE_ALL(itemFlag -> itemFlag.name().startsWith("HIDE_")),
 		;

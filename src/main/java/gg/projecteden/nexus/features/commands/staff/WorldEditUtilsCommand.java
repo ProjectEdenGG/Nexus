@@ -196,10 +196,12 @@ public class WorldEditUtilsCommand extends CustomCommand {
 
 	@Path("schem save <name> [--entities]")
 	@Description("Save a schematic using commands")
-	void schemSave(String name, @Switch(shorthand = 'e') boolean entities) {
+	void schemSave(String name, @Switch(shorthand = 'e') boolean entities, @Switch(shorthand = 'm') String mask) {
 		String copyCommand = "/copy";
 		if (entities)
 			copyCommand += " -e";
+		if (mask != null)
+			copyCommand += " -m " + mask;
 
 		GameMode originalGameMode = player().getGameMode();
 		Location originalLocation = location().clone();

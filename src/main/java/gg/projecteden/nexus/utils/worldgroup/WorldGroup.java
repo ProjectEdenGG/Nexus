@@ -68,6 +68,10 @@ public enum WorldGroup implements IWorldGroup {
 	@CreativeMode
 	STAFF("buildadmin", "jail", "pirate", "tiger"),
 
+	@Icon("christmas_tree")
+	@SurvivalMode
+	CHRISTMAS_26("christmas_chaos", "christmas_chaos_nether", "christmas_chaos_the_end"),
+
 	@Icon("question")
 	UNKNOWN;
 

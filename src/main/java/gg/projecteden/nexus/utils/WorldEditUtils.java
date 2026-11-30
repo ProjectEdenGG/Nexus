@@ -487,6 +487,7 @@ public class WorldEditUtils {
 		}
 
 		private long ticks;
+		private BuildMode buildMode = BuildMode.DISTANCE;
 		private CompletableFuture<Map<Location, BlockData>> computedBlocks;
 		private CompletableFuture<List<Location>> locations;
 
@@ -576,6 +577,11 @@ public class WorldEditUtils {
 
 		public Paster duration(long ticks) {
 			this.ticks = ticks;
+			return this;
+		}
+
+		public Paster buildMode(BuildMode mode) {
+			this.buildMode = mode;
 			return this;
 		}
 
@@ -691,7 +697,7 @@ public class WorldEditUtils {
 			CompletableFuture<Void> future = new CompletableFuture<>();
 			Tasks.async(() ->
 				computeBlocks().thenAccept(blocks -> {
-					Queue<Location> queue = BlockUtils.createDistanceSortedQueue(toLocation(at));
+					Queue<Location> queue = buildMode.createQueue(toLocation(at));
 					queue.addAll(blocks.keySet());
 
 					int wait = 0;
@@ -801,6 +807,23 @@ public class WorldEditUtils {
 			}
 
 			return computedBlocks;
+		}
+
+		public enum BuildMode {
+			DISTANCE {
+				@Override
+				public Queue<Location> createQueue(Location origin) {
+					return BlockUtils.createDistanceSortedQueue(origin);
+				}
+			},
+			BOTTOM_TO_TOP {
+				@Override
+				public Queue<Location> createQueue(Location origin) {
+					return BlockUtils.createBottomToTopQueue();
+				}
+			};
+
+			public abstract Queue<Location> createQueue(Location origin);
 		}
 
 	}

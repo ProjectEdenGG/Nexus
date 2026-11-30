@@ -252,7 +252,7 @@ public class Restrictions implements Listener {
 	@EventHandler
 	public void onEndPortalCreate(PortalCreateEvent event) {
 		final WorldGroup worldGroup = WorldGroup.of(event.getWorld());
-		if (worldGroup == WorldGroup.SURVIVAL)
+		if (worldGroup == WorldGroup.SURVIVAL || worldGroup == WorldGroup.CHRISTMAS_26)
 			return;
 
 		// Vanilla mechanic portals
