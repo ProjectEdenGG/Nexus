@@ -397,6 +397,10 @@ public abstract class EdenEvent extends Feature implements Listener {
 		PlayerUtils.giveItems(player, items);
 	}
 
+	public boolean allowsTeleportRequests() {
+		return true;
+	}
+
 	public class EventActiveCalculator implements ContextCalculator<Player> {
 
 		@Override

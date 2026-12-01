@@ -105,6 +105,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -2556,6 +2557,14 @@ public enum DecorationType {
 
 			return null;
 		}
+	}
+
+	public static List<DecorationType> ofTheme(Theme theme) {
+		return Arrays.stream(values())
+			.filter(DecorationType::hasTypeConfig)
+			.filter(decor -> decor.getTypeConfigTheme() == theme)
+			.filter(DecorationType::isBuyable)
+			.toList();
 	}
 
 }

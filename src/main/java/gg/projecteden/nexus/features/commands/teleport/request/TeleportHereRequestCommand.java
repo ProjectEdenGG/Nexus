@@ -2,6 +2,7 @@ package gg.projecteden.nexus.features.commands.teleport.request;
 
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.features.commands.MuteMenuCommand.MuteMenuProvider.MuteMenuItem;
+import gg.projecteden.nexus.features.events.EdenEvent;
 import gg.projecteden.nexus.framework.commands.models.annotations.Aliases;
 import gg.projecteden.nexus.framework.commands.models.annotations.Cooldown;
 import gg.projecteden.nexus.framework.commands.models.annotations.Description;
@@ -12,6 +13,7 @@ import gg.projecteden.nexus.models.mutemenu.MuteMenuUser;
 import gg.projecteden.nexus.models.nickname.Nickname;
 import gg.projecteden.nexus.models.teleport.TeleportRequests.TeleportRequest;
 import gg.projecteden.nexus.models.teleport.TeleportRequests.TeleportRequest.RequestType;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import org.bukkit.entity.Player;
 
 @Aliases({"tprhere", "tpahere"})
@@ -30,6 +32,12 @@ public class TeleportHereRequestCommand extends ITeleportRequestCommand {
 
 		if (MuteMenuUser.hasMuted(target, MuteMenuItem.TP_REQUESTS))
 			error(target.getName() + " has teleport requests disabled!");
+
+		if (worldGroup() == WorldGroup.EVENTS || worldGroup() == WorldGroup.CHRISTMAS_26) {
+			EdenEvent edenEvent = EdenEvent.of(target.getLocation());
+			if (edenEvent != null && !edenEvent.allowsTeleportRequests())
+				error("You are in a world that does not allow teleporting");
+		}
 
 		removeDuplicateRequests(target.getUniqueId());
 

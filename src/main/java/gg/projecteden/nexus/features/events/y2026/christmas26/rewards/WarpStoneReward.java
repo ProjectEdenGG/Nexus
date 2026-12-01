@@ -6,6 +6,7 @@ import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.models.Rew
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
+import gg.projecteden.nexus.models.cooldown.CooldownService;
 import gg.projecteden.nexus.utils.ItemBuilder;
 import gg.projecteden.nexus.utils.JsonBuilder;
 import gg.projecteden.nexus.utils.PlayerUtils;
@@ -26,6 +27,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
@@ -98,7 +100,10 @@ public class WarpStoneReward extends RewardListener {
 	public void onJoin(PlayerJoinEvent event) {
 		Christmas26User user = SERVICE.get(event.getPlayer());
 
-		LocalDateTime expiration = user.getLastUseWarpStone().plusHours(1);
+		LocalDateTime expiration = user.getLastUseWarpStone();
+		if (expiration == null) return;
+		expiration = expiration.plusHours(1);
+
 		long remaining = Duration.between(LocalDateTime.now(), expiration).toMillis();
 
 		if (remaining <= 0)
@@ -169,6 +174,31 @@ public class WarpStoneReward extends RewardListener {
 				new Particle.DustOptions(Color.fromRGB(160, 80, 255), 1.2f)
 			);
 		}
+	}
+
+	@EventHandler
+	public void onClickOnCooldown(PlayerInteractEvent event) {
+		if (!isWarpStone(event.getItem())) return;
+		Christmas26User user = SERVICE.get(event.getPlayer());
+
+		LocalDateTime expiration = user.getLastUseWarpStone();
+		if (expiration == null) return;
+
+		expiration = expiration.plusHours(1);
+		long remaining = Duration.between(LocalDateTime.now(), expiration).toMillis();
+
+		if (remaining <= 0) return;
+
+		event.setCancelled(true);
+
+		long minutes = 1 + (remaining - 1) / 60_000;
+		String unit = minutes == 60 ? "hour" : StringUtils.plural("min", minutes);
+		if (minutes == 60)
+			minutes = 1;
+
+		event.getPlayer().sendActionBar(net.kyori.adventure.text.Component.text(
+			"The warp stone is still on cooldown (" + minutes + " " + unit + ")"
+		));
 	}
 
 	@EventHandler

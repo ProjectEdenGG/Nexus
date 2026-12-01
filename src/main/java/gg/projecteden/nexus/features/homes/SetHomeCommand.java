@@ -11,6 +11,7 @@ import gg.projecteden.nexus.framework.commands.models.events.CommandEvent;
 import gg.projecteden.nexus.models.home.Home;
 import gg.projecteden.nexus.models.home.HomeOwner;
 import gg.projecteden.nexus.models.home.HomeService;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.NonNull;
 
 import java.util.Optional;
@@ -30,6 +31,9 @@ public class SetHomeCommand extends CustomCommand {
 	@Description("Set a new home or update a home's location")
 	void setHome(@Arg("home") String homeName) {
 		Optional<Home> home = homeOwner.getHome(homeName);
+
+		if (WorldGroup.of(player()) == WorldGroup.CHRISTMAS_26)
+			error("You cannot set homes in this world");
 
 		if (home.isPresent()) {
 			ConfirmationMenu.builder()

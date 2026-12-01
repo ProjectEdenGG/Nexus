@@ -1,12 +1,14 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26;
 
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.Christmas26Challenge;
+import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.DecorReward;
 import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.WarpStoneReward;
 import gg.projecteden.nexus.framework.commands.models.CustomCommand;
 import gg.projecteden.nexus.framework.commands.models.annotations.Arg;
 import gg.projecteden.nexus.framework.commands.models.annotations.Path;
 import gg.projecteden.nexus.framework.commands.models.annotations.Permission;
 import gg.projecteden.nexus.framework.commands.models.annotations.Permission.Group;
+import gg.projecteden.nexus.framework.commands.models.annotations.Switch;
 import gg.projecteden.nexus.framework.commands.models.events.CommandEvent;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
@@ -82,6 +84,19 @@ public class ChristmasChaosCommand extends CustomCommand {
 	@Permission(Group.ADMIN)
 	void warpStoneReset(@Arg("self") Player player) {
 		player.setCooldown(WarpStoneReward.KEY, 1);
+	}
+
+	@Path("decor")
+	@Permission(Group.ADMIN)
+	void decor() {
+		DecorReward.open(player());
+	}
+
+	@Path("decor rotate [--silent]")
+	@Permission(Group.ADMIN)
+	void decorRotate(@Switch boolean silent) {
+		if (Christmas26Challenge.EMERALDS.getRewardListenerInstance() instanceof DecorReward decorReward)
+			decorReward.changeStock(!silent);
 	}
 
 }

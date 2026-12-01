@@ -12,18 +12,26 @@ import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Q
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Rewards;
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Tasks;
 import gg.projecteden.nexus.features.quests.QuestConfig;
+import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.framework.annotations.Date;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
 import gg.projecteden.nexus.models.christmas26.Christmas26User.CompletedChallenge;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
 import gg.projecteden.nexus.models.warps.WarpType;
+import gg.projecteden.nexus.utils.ItemBuilder;
+import gg.projecteden.nexus.utils.JsonBuilder;
 import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
+import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
+import gg.projecteden.parchment.HasLocation;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.ItemStack;
 import tech.blastmc.holograms.api.HologramsAPI;
 import tech.blastmc.holograms.api.models.Hologram;
 import tech.blastmc.holograms.api.models.line.Offset;
@@ -39,7 +47,7 @@ import java.util.List;
 	items = Christmas26Items.class,
 	rewards = Christmas26Rewards.class,
 	effects = Christmas26Effects.class,
-	start = @Date(m = 12, d = 1, y = 2026),
+	start = @Date(m = 11, d = 30, y = 2026),
 	end = @Date(m = 1, d = 1, y = 2027),
 	world = "christmas_chaos",
 	region = "christmas_tree",
@@ -70,6 +78,45 @@ public class Christmas26 extends EdenEvent {
 	@Override
 	public OnlinePlayers getOnlinePlayers() {
 		return OnlinePlayers.where(p -> WorldGroup.of(p) == WorldGroup.CHRISTMAS_26);
+	}
+
+	@Override
+	public boolean isInEventWorld(HasLocation hasLocation) {
+		final Location location = hasLocation.getLocation();
+		return WorldGroup.of(location) == WorldGroup.CHRISTMAS_26;
+	}
+
+	@Override
+	public boolean allowsTeleportRequests() {
+		return false;
+	}
+
+	@Override
+	public String getMotd() {
+		return "&b❄ ❄ &cChristmas &fChaos &cEvent &b❄ ❄";
+	}
+
+	@Override
+	public String getTabLine() {
+		return "&b❄ &cChristmas &fChaos &cEvent &b❄\n&c/christmaschaos";
+	}
+
+	@Override
+	public ItemStack getWarpMenuItem() {
+		return new ItemBuilder(ItemModelType.CHRISTMAS_TREE_COLORED)
+			.name("&eCurrent Event: &c&lChristmas &f&lChaos")
+			.build();
+	}
+
+	@EventHandler
+	public void onJoin(PlayerJoinEvent event) {
+		if (!isEventActive()) return;
+		Tasks.wait(20, () -> {
+			event.getPlayer().sendMessage(" ");
+			new JsonBuilder("&6&lOur &c&lChristmas &f&lChaos &6&levent is now active! Use &c/christmaschaos &6&lto participate")
+				.send(event.getPlayer());
+			event.getPlayer().sendMessage(" ");
+		});
 	}
 
 	public World getOverworld() {

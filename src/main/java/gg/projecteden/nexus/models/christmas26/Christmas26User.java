@@ -6,6 +6,7 @@ import dev.morphia.annotations.Id;
 import gg.projecteden.api.mongodb.serializers.LocalDateTimeConverter;
 import gg.projecteden.api.mongodb.serializers.UUIDConverter;
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.Christmas26Challenge;
+import gg.projecteden.nexus.features.resourcepack.decoration.DecorationType;
 import gg.projecteden.nexus.framework.interfaces.PlayerOwnedObject;
 import gg.projecteden.nexus.framework.persistence.serializer.mongodb.LocationConverter;
 import lombok.AllArgsConstructor;
@@ -20,8 +21,10 @@ import org.bukkit.inventory.ItemStack;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -35,11 +38,16 @@ public class Christmas26User implements PlayerOwnedObject {
 	@NonNull
 	private UUID uuid;
 
+	// 0
 	private ChallengeProgress[] activeChallenges = { new ChallengeProgress(Christmas26Challenge.SPRUCE_LOGS), null, null, null, null };
 	private List<CompletedChallenge> completedChallenges = new ArrayList<>();
+	private Map<DecorationType, InputTradeItem> decorTrades= new HashMap<>();
+
+	// user
 	private Location lastLocation;
 	private LocalDateTime lastUseWarpStone;
 	private boolean givenWarpStone;
+	private Map<Christmas26Challenge, Integer> personalDonations = new HashMap<>();
 
 	@NoArgsConstructor
 	@RequiredArgsConstructor
@@ -76,6 +84,14 @@ public class Christmas26User implements PlayerOwnedObject {
 	public static class CompletedChallenge {
 		private Christmas26Challenge challenge;
 		private LocalDateTime completedTime;
+	}
+
+	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor
+	public static class InputTradeItem {
+		private Material material;
+		private int amount;
 	}
 
 }

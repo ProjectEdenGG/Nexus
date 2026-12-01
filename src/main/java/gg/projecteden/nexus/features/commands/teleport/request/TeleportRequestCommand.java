@@ -88,10 +88,12 @@ public class TeleportRequestCommand extends ITeleportRequestCommand {
 			if (!rank().isStaff() && targetWorldGroup == WorldGroup.STAFF)
 				error(cannotTeleport + ", they are in a staff world");
 
-			if (targetWorldGroup == WorldGroup.EVENTS) {
+			if (targetWorldGroup == WorldGroup.EVENTS || targetWorldGroup == WorldGroup.CHRISTMAS_26) {
 				EdenEvent edenEvent = EdenEvent.of(target.getLocation());
 				if (edenEvent != null && !edenEvent.isEventActive())
 					error(cannotTeleport + ", they are at an event that isn't active yet");
+				if (edenEvent != null && !edenEvent.allowsTeleportRequests())
+					error(cannotTeleport + ", they are in a world that does not allow teleporting");
 			}
 		}
 

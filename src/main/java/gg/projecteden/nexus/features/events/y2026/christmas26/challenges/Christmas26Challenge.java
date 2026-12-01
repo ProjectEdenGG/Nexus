@@ -31,7 +31,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.awt.*;
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
@@ -118,7 +117,7 @@ public enum Christmas26Challenge {
 	int amount;
 	Material material;
 	List<Material> materials;
-	private transient RewardListener rewardListener;
+	RewardListener rewardListenerInstance;
 
 	public ItemStack getDisplayItem() {
 		Material mat = this.material == null ? materials.getFirst() : this.material;
@@ -209,35 +208,35 @@ public enum Christmas26Challenge {
 	}
 
 	public void startReward() {
-		if (this.rewardListener != null)
+		if (this.rewardListenerInstance != null)
 			return;
 
 		RewardListener rewardListener = getRewardListener();
 		if (rewardListener != null) {
-			this.rewardListener = rewardListener;
-			Nexus.registerListener(this.rewardListener);
-			this.rewardListener.onStart();
+			this.rewardListenerInstance = rewardListener;
+			Nexus.registerListener(this.rewardListenerInstance);
+			this.rewardListenerInstance.onStart();
 		}
 	}
 
 	public void stopReward() {
-		if (this.rewardListener == null)
+		if (this.rewardListenerInstance == null)
 			return;
 
-		this.rewardListener.onStop();
-		Nexus.unregisterListener(this.rewardListener);
-		this.rewardListener = null;
+		this.rewardListenerInstance.onStop();
+		Nexus.unregisterListener(this.rewardListenerInstance);
+		this.rewardListenerInstance = null;
 	}
 
 	public void resetReward() {
-		if (this.rewardListener == null)
+		if (this.rewardListenerInstance == null)
 			return;
 
-		this.rewardListener.onStop();
-		Nexus.unregisterListener(this.rewardListener);
+		this.rewardListenerInstance.onStop();
+		Nexus.unregisterListener(this.rewardListenerInstance);
 
-		this.rewardListener.onReset();
-		this.rewardListener = null;
+		this.rewardListenerInstance.onReset();
+		this.rewardListenerInstance = null;
 	}
 
 	@SneakyThrows

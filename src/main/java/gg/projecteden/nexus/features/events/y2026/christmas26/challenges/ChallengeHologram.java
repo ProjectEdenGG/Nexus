@@ -171,6 +171,9 @@ public class ChallengeHologram {
 				OnlinePlayers.where().worldGroup(WorldGroup.CHRISTMAS_26).forEach(json::send);
 			}
 
+			int finalTotalCollected = totalCollected;
+			SERVICE.edit(player, p -> p.getPersonalDonations().put(challenge, p.getPersonalDonations().getOrDefault(challenge,0) + finalTotalCollected));
+
 			SERVICE.save(user);
 			Christmas26.get().updateHolograms();
 		}
