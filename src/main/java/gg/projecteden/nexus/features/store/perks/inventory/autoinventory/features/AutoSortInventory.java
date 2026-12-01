@@ -6,6 +6,7 @@ import gg.projecteden.nexus.features.store.perks.inventory.autoinventory.tasks.I
 import gg.projecteden.nexus.models.autoinventory.AutoInventoryUser;
 import gg.projecteden.nexus.models.tip.Tip.TipType;
 import gg.projecteden.nexus.utils.Tasks;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.NoArgsConstructor;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -39,6 +40,10 @@ public class AutoSortInventory implements Listener {
 	public void onPickupItem(EntityPickupItemEvent event) {
 		if (!(event.getEntity() instanceof Player player))
 			return;
+
+		if (WorldGroup.of(player) == WorldGroup.CHRISTMAS_26)
+			return;
+
 		AutoInventoryUser user = AutoInventoryUser.of(player);
 
 		if (!user.hasFeatureEnabled(AutoInventoryFeature.SORT_OWN_INVENTORY))

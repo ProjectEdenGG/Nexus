@@ -18,6 +18,7 @@ import gg.projecteden.nexus.utils.StringUtils;
 import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.ToolType;
 import gg.projecteden.nexus.utils.ToolType.ToolGrade;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -45,6 +46,9 @@ public class AutoTool implements Listener {
 	public void on(PlayerBlockDigEvent event) {
 		Player player = event.getPlayer();
 		Block block = event.getBlock();
+
+		if (WorldGroup.of(player) == WorldGroup.CHRISTMAS_26)
+			return;
 
 		if (player.getTargetEntity(5) != null)
 			return;

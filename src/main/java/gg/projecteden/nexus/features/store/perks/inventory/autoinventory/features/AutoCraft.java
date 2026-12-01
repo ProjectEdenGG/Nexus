@@ -9,6 +9,7 @@ import gg.projecteden.nexus.utils.Nullables;
 import gg.projecteden.nexus.utils.PlayerUtils;
 import gg.projecteden.nexus.utils.StringUtils;
 import gg.projecteden.nexus.utils.Tasks;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.bukkit.Material;
@@ -99,6 +100,9 @@ public class AutoCraft implements Listener {
 	@EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
 	public void on(EntityPickupItemEvent event) {
 		if (!(event.getEntity() instanceof Player player))
+			return;
+
+		if (WorldGroup.of(player) == WorldGroup.CHRISTMAS_26)
 			return;
 
 		final AutoInventoryUser user = AutoInventoryUser.of(player);

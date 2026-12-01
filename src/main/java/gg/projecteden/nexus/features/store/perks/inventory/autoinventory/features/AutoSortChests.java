@@ -7,6 +7,7 @@ import gg.projecteden.nexus.features.vanish.Vanish;
 import gg.projecteden.nexus.models.autoinventory.AutoInventoryUser;
 import gg.projecteden.nexus.models.tip.Tip.TipType;
 import gg.projecteden.nexus.utils.Tasks;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.NoArgsConstructor;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -29,6 +30,9 @@ public class AutoSortChests implements Listener {
 
 		HumanEntity holder = ((PlayerInventory) bottomInventory).getHolder();
 		if (!(holder instanceof Player player))
+			return;
+
+		if (WorldGroup.of(player) == WorldGroup.CHRISTMAS_26)
 			return;
 
 		AutoInventoryUser user = AutoInventoryUser.of(player);

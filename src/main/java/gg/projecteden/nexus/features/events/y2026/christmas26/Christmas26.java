@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26;
 
+import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.Nexus;
 import gg.projecteden.nexus.features.events.EdenEvent;
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.ChallengeHologram;
@@ -11,6 +12,7 @@ import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26N
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Quests;
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Rewards;
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Tasks;
+import gg.projecteden.nexus.features.events.y2026.christmas26.sidebar.Christmas26Sidebar;
 import gg.projecteden.nexus.features.quests.QuestConfig;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.framework.annotations.Date;
@@ -63,6 +65,8 @@ public class Christmas26 extends EdenEvent {
 	private final Location spawn = location(22.50, 64.00, -85.50, 90.00F, .00F);
 	@Getter
 	private final Location treePaste = location(-4.50, 60.00, -100.50, .00F, .00F);
+	@Getter
+	private final Christmas26Sidebar sidebar = new Christmas26Sidebar();
 
 	public static Christmas26 get() {
 		return instance;
@@ -140,6 +144,8 @@ public class Christmas26 extends EdenEvent {
 
 		for (CompletedChallenge challenge : SERVICE.get0().getCompletedChallenges())
 			challenge.getChallenge().startReward();
+
+		Tasks.wait(TickTime.SECOND, () -> getPlayers().forEach(p -> getSidebar().handleJoin(p)));
 	}
 
 	@Override
@@ -151,6 +157,8 @@ public class Christmas26 extends EdenEvent {
 
 		for (Christmas26Challenge challenge : Christmas26Challenge.values())
 			challenge.stopReward();
+
+		this.sidebar.handleEnd();
 	}
 
 	public void updateHolograms() {

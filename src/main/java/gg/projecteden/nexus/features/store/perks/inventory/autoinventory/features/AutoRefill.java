@@ -9,6 +9,7 @@ import gg.projecteden.nexus.utils.ItemUtils;
 import gg.projecteden.nexus.utils.MaterialTag;
 import gg.projecteden.nexus.utils.Nullables;
 import gg.projecteden.nexus.utils.Tasks;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.NoArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -103,6 +104,9 @@ public class AutoRefill implements Listener {
 
 	private void tryRefillStackInHand(Player player, EquipmentSlot slot) {
 		if (slot == null)
+			return;
+
+		if (WorldGroup.of(player) == WorldGroup.CHRISTMAS_26)
 			return;
 
 		AutoInventoryUser user = AutoInventoryUser.of(player);

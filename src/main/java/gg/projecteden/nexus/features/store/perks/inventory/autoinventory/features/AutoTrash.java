@@ -31,6 +31,9 @@ public class AutoTrash implements Listener {
 		if (!(event.getEntity() instanceof Player player))
 			return;
 
+		if (WorldGroup.of(player) == WorldGroup.CHRISTMAS_26)
+			return;
+
 		AutoInventoryUser user = AutoInventoryUser.of(player);
 		if (!user.hasFeatureEnabled(AutoInventoryFeature.AUTOTRASH))
 			return;

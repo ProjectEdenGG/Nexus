@@ -3,6 +3,7 @@ package gg.projecteden.nexus.features.store.perks.inventory.autoinventory.featur
 import gg.projecteden.nexus.features.store.perks.inventory.autoinventory.AutoInventoryFeature;
 import gg.projecteden.nexus.models.autoinventory.AutoInventoryUser;
 import gg.projecteden.nexus.models.tip.Tip.TipType;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.NoArgsConstructor;
 import org.bukkit.GameMode;
 import org.bukkit.entity.HumanEntity;
@@ -25,6 +26,9 @@ public class AutoDeposit implements Listener {
 
 		HumanEntity holder = ((PlayerInventory) bottomInventory).getHolder();
 		if (!(holder instanceof Player player)) return;
+
+		if (WorldGroup.of(player) == WorldGroup.CHRISTMAS_26)
+			return;
 
 		AutoInventoryUser user = AutoInventoryUser.of(player);
 
