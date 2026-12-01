@@ -196,9 +196,7 @@ public class WarpStoneReward extends RewardListener {
 		if (minutes == 60)
 			minutes = 1;
 
-		event.getPlayer().sendActionBar(net.kyori.adventure.text.Component.text(
-			"The warp stone is still on cooldown (" + minutes + " " + unit + ")"
-		));
+		event.getPlayer().sendActionBar(new JsonBuilder("&cThe warp stone is still on cooldown (" + minutes + " " + unit + ")").build());
 	}
 
 	@EventHandler

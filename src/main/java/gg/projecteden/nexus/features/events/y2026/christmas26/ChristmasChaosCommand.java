@@ -84,6 +84,7 @@ public class ChristmasChaosCommand extends CustomCommand {
 	@Permission(Group.ADMIN)
 	void warpStoneReset(@Arg("self") Player player) {
 		player.setCooldown(WarpStoneReward.KEY, 1);
+		SERVICE.edit(player, user -> user.setLastUseWarpStone(null));
 	}
 
 	@Path("decor")
