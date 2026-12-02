@@ -77,8 +77,8 @@ public enum Christmas26Challenge {
 	@RewardTitle("Train beneath the Tree")
 	@SchematicReward("train")
 	@ListenerReward(TrainReward.class)
-	RAILS("Rails", 27 * 64, Material.RAIL),
-	SNOW_BLOCKS("Snow Blocks", 27 * 64, Material.SNOW_BLOCK),
+	RAILS("Rails", 54 * 64, Material.RAIL),
+	SNOW_BLOCKS("Snow Blocks", 108 * 64, Material.SNOW_BLOCK),
 	@RewardTitle("Presents!!!!")
 	@SchematicReward("presents")
 	ARMOR_TRIMS("1x Each Armor Trim", MaterialTag.ARMOR_TRIM.getValues()),
@@ -93,7 +93,7 @@ public enum Christmas26Challenge {
 	@RewardTitle("Wrap the Tree in Tinsel")
 	@SchematicReward("garland")
 	RED_WOOL("Red Wool", 27 * 64, Material.RED_WOOL),
-	SEEDS("Wheat Seeds", 27 * 64, Material.WHEAT_SEEDS),
+	SEEDS("Wheat Seeds", 54 * 64, Material.WHEAT_SEEDS),
 	COOKIES("Cookies", 27 * 64, Material.COOKIE),
 	MILK("Milk Buckets", 300, Material.MILK_BUCKET),
 	@RewardTitle("Tree Topper")

@@ -46,7 +46,9 @@ public class Sleep extends Feature implements Listener {
 	public enum TimeSyncedWorldGroup implements IWorldGroup {
 		SURVIVAL(State.AWAKE, "survival", "resource"),
 		ONEBLOCK(State.AWAKE, "oneblock_world"),
-		SKYBLOCK(State.AWAKE, "bskyblock_world");
+		SKYBLOCK(State.AWAKE, "bskyblock_world"),
+		CHRISTMAS(State.AWAKE, "christmas_26"),
+		;
 
 		@Setter
 		@SuppressWarnings("NonFinalFieldInEnum")

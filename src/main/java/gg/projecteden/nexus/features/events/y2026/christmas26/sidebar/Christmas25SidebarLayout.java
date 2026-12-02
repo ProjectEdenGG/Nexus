@@ -91,6 +91,7 @@ public class Christmas25SidebarLayout extends SidebarLayout {
 	}
 
 	public void start() {
+		this.stop();
 		this.taskId = Tasks.repeatAsync(1, Christmas26Sidebar.UPDATE_TICK_INTERVAL, this::refresh);
 	}
 }

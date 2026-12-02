@@ -26,9 +26,7 @@ public class Christmas26Sidebar {
 	}
 
 	public void handleJoin(Player player) {
-		sidebars.put(player, createSidebar(player));
-
-		Christmas25SidebarLayout layout = sidebars.get(player);
+		Christmas25SidebarLayout layout = sidebars.computeIfAbsent(player, this::createSidebar);
 		Sidebar.get(player).applyLayout(layout);
 		layout.start();
 

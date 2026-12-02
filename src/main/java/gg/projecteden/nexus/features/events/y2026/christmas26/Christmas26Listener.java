@@ -39,7 +39,6 @@ public class Christmas26Listener implements Listener {
 
 	@EventHandler
 	public void onJoinWorld(PlayerChangedWorldEvent event) {
-		if (WorldGroup.of(event.getFrom()) == WorldGroup.CHRISTMAS_26) return;
 		if (WorldGroup.of(event.getPlayer()) != WorldGroup.CHRISTMAS_26) return;
 		handleJoin(event.getPlayer());
 	}

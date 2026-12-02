@@ -296,6 +296,9 @@ public class Restrictions implements Listener {
 		if (Rank.of(event.getPlayer()).gte(Rank.TRUSTED))
 			return;
 
+		if (WorldGroup.of(event.getTo()) == WorldGroup.CHRISTMAS_26)
+			return;
+
 		AdvancementProgress progress = event.getPlayer().getAdvancementProgress(PlayerUtils.getAdvancement("story/follow_ender_eye"));
 		if (!progress.isDone()) {
 			event.setCancelled(true);

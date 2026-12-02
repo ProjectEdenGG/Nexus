@@ -148,7 +148,7 @@ public class Misc implements Listener {
 		if (block.getType() != Material.END_PORTAL_FRAME)
 			return;
 
-		if (WorldGroup.of(block) == WorldGroup.SURVIVAL)
+		if (Arrays.asList(WorldGroup.SURVIVAL, WorldGroup.CHRISTMAS_26).contains(WorldGroup.of(block)))
 			return;
 
 		event.setCancelled(true);
