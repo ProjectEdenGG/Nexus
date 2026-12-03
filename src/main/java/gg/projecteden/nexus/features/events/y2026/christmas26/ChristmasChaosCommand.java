@@ -1,6 +1,8 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26;
 
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.Christmas26Challenge;
+import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.Christmas26Modifier;
+import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.ModifierAnnouncement;
 import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.DecorReward;
 import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.WarpStoneReward;
 import gg.projecteden.nexus.framework.commands.models.CustomCommand;
@@ -12,10 +14,15 @@ import gg.projecteden.nexus.framework.commands.models.annotations.Switch;
 import gg.projecteden.nexus.framework.commands.models.events.CommandEvent;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
+import gg.projecteden.nexus.utils.JsonBuilder;
+import gg.projecteden.nexus.utils.PlayerUtils.Dev;
 import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.WorldEditUtils;
 import gg.projecteden.nexus.utils.WorldGuardUtils;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NonNull;
+import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
@@ -98,6 +105,64 @@ public class ChristmasChaosCommand extends CustomCommand {
 	void decorRotate(@Switch boolean silent) {
 		if (Christmas26Challenge.EMERALDS.getRewardListenerInstance() instanceof DecorReward decorReward)
 			decorReward.changeStock(!silent);
+	}
+
+	@Path("modifiers warn <stage>")
+	@Permission(Group.ADMIN)
+	void modifiersWarn(WarningStage stage) {
+		JsonBuilder json = new JsonBuilder().line().next("&7&o" + stage.getMessage()).line();
+		Christmas26.get().getOnlinePlayers().forEach(player -> {
+			json.send(player);
+			player.playSound(player.getLocation().clone().add(0, 10, 0), Sound.ITEM_GOAT_HORN_SOUND_5, 3f, .6f);
+		});
+	}
+
+	@Getter
+	@AllArgsConstructor
+	public enum WarningStage {
+		FAR("The horns of chaos echo in the distance..."),
+		NORMAL("The horns of chaos draw closer..."),
+		CLOSE("The horns of chaos are approaching...");
+
+		String message;
+	}
+
+	@Path("modifiers remove <modifier> [--silent]")
+	@Permission(Group.ADMIN)
+	void modifiersRemove(Christmas26Modifier modifier, @Switch boolean silent) {
+		SERVICE.edit0(user -> user.getActiveModifiers().remove(modifier));
+		modifier.deactivate();
+		if (!silent) {
+			JsonBuilder json = new JsonBuilder().line().next("&7&oThe chaos retreats for now...").line();
+			Christmas26.get().getOnlinePlayers().forEach(player -> {
+				json.send(player);
+				player.playSound(player.getLocation().clone().add(0, 10, 0), Sound.ITEM_GOAT_HORN_SOUND_5, 3f, .7f);
+			});
+		}
+	}
+
+	@Path("modifiers add <modifier> [--silent]")
+	@Permission(Group.ADMIN)
+	void modifiersAdd(Christmas26Modifier modifier, @Switch boolean silent) {
+		SERVICE.edit0(user -> user.getActiveModifiers().add(modifier));
+		modifier.start();
+		if (!silent)
+			new ModifierAnnouncement(modifier, null);
+	}
+
+	@Path("modifiers list")
+	@Permission(Group.ADMIN)
+	void modifiersList() {
+		send(PREFIX + "Active modifiers:");
+		if (SERVICE.get0().getActiveModifiers().isEmpty())
+			error("None");
+		SERVICE.get0().getActiveModifiers().forEach(mod -> send(" &3- &e" + mod.getTitle()));
+	}
+
+	@Path("modifiers announcementTest <modifier>")
+	@Permission(Group.ADMIN)
+	void modifiersAnnouncementTest(Christmas26Modifier modifier) {
+		new ModifierAnnouncement(modifier, p -> p.getUniqueId().equals(uuid()));
 	}
 
 }

@@ -47,7 +47,7 @@ public class Sleep extends Feature implements Listener {
 		SURVIVAL(State.AWAKE, "survival", "resource"),
 		ONEBLOCK(State.AWAKE, "oneblock_world"),
 		SKYBLOCK(State.AWAKE, "bskyblock_world"),
-		CHRISTMAS(State.AWAKE, "christmas_26"),
+		CHRISTMAS(State.AWAKE, "christmas_chaos"),
 		;
 
 		@Setter

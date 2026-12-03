@@ -12,6 +12,7 @@ import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26N
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Quests;
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Rewards;
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Tasks;
+import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.Christmas26Modifier;
 import gg.projecteden.nexus.features.events.y2026.christmas26.sidebar.Christmas26Sidebar;
 import gg.projecteden.nexus.features.quests.QuestConfig;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
@@ -102,7 +103,18 @@ public class Christmas26 extends EdenEvent {
 
 	@Override
 	public String getTabLine() {
-		return "&b❄ &cChristmas &fChaos &cEvent &b❄\n&c/christmaschaos";
+		String base = "&b❄ &cChristmas &fChaos &cEvent &b❄\n&c/christmaschaos";
+		Christmas26User user = SERVICE.get0();
+		if (user.getActiveModifiers().isEmpty())
+			return base;
+		else {
+			base += "\n\n&6Chaos\n";
+			for (Christmas26Modifier mod : user.getActiveModifiers())
+				base += "&7" + mod.getTitle() + "\n";
+			base = base.substring(0, base.length() - 1);
+
+			return base;
+		}
 	}
 
 	@Override
@@ -146,6 +158,8 @@ public class Christmas26 extends EdenEvent {
 			challenge.getChallenge().startReward();
 
 		Tasks.wait(TickTime.SECOND, () -> getPlayers().forEach(p -> getSidebar().handleJoin(p)));
+
+		enableActiveModifiers();
 	}
 
 	@Override
@@ -177,6 +191,14 @@ public class Christmas26 extends EdenEvent {
 
 		for (ChallengeHologram hologram : this.holograms)
 			hologram.setup();
+	}
+
+	private void enableActiveModifiers() {
+		for (Christmas26Modifier value : Christmas26Modifier.values())
+			value.activate();
+
+		Christmas26User user = SERVICE.get0();
+		user.getActiveModifiers().forEach(Christmas26Modifier::start);
 	}
 
 	public boolean hasCompleted(Christmas26Challenge challenge) {

@@ -12,6 +12,7 @@ import gg.projecteden.nexus.utils.ColorType;
 import gg.projecteden.nexus.utils.ItemBuilder;
 import gg.projecteden.nexus.utils.ItemBuilder.Model;
 import gg.projecteden.nexus.utils.StringUtils.Gradient;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.NoArgsConstructor;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Material;
@@ -131,7 +132,7 @@ public class DyeStation extends CustomBench implements ICraftableCustomBench {
 
 	public static void open(Player player) {
 		DyeStationMenu.DyeStationMode mode = DyeStationMenu.DyeStationMode.NORMAL;
-		if (DecorationUtils.hasBypass(player))
+		if (DecorationUtils.hasBypass(player) || WorldGroup.of(player) == WorldGroup.CHRISTMAS_26)
 			mode = DyeStationMenu.DyeStationMode.CHEAT;
 
 		open(player, mode);

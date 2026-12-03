@@ -379,7 +379,7 @@ public class StringUtils extends gg.projecteden.api.common.utils.StringUtils {
 				if (summaryStyle == SummaryStyle.COUNT)
 					result += " &f" + progress + "/" + goal;
 				if (summaryStyle == SummaryStyle.PERCENT)
-					result += " &f" + Math.floor(percent * 100) + "%";
+					result += " &f" + (int) Math.floor(percent * 100) + "%";
 
 				return result;
 			}

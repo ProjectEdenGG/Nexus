@@ -6,6 +6,7 @@ import dev.morphia.annotations.Id;
 import gg.projecteden.api.mongodb.serializers.LocalDateTimeConverter;
 import gg.projecteden.api.mongodb.serializers.UUIDConverter;
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.Christmas26Challenge;
+import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.Christmas26Modifier;
 import gg.projecteden.nexus.features.resourcepack.decoration.DecorationType;
 import gg.projecteden.nexus.framework.interfaces.PlayerOwnedObject;
 import gg.projecteden.nexus.framework.persistence.serializer.mongodb.LocationConverter;
@@ -42,6 +43,7 @@ public class Christmas26User implements PlayerOwnedObject {
 	private ChallengeProgress[] activeChallenges = { new ChallengeProgress(Christmas26Challenge.SPRUCE_LOGS), null, null, null, null };
 	private List<CompletedChallenge> completedChallenges = new ArrayList<>();
 	private Map<DecorationType, InputTradeItem> decorTrades= new HashMap<>();
+	private List<Christmas26Modifier> activeModifiers = new ArrayList<>();
 
 	// user
 	private Location lastLocation;

@@ -95,7 +95,6 @@ public class DecorReward extends RewardListener {
 		}
 
 		SERVICE.save(user);
-		merchant = null;
 
 		if (announce) {
 			JsonBuilder json = new JsonBuilder(StringUtils.getPrefix("Christmas Chaos") + "The Decor Trader's stock has changed!");
@@ -109,26 +108,22 @@ public class DecorReward extends RewardListener {
 		open(event.getClicker());
 	}
 
-	private static Merchant merchant;
-
 	public static void open(Player player) {
 		Christmas26User user = SERVICE.get0();
 
-		if (merchant == null) {
-			List<MerchantRecipe> recipes = new ArrayList<>();
-			user.getDecorTrades().keySet().stream().sorted().forEach((decor) -> {
-				MerchantRecipe recipe = new MerchantRecipe(decor.getConfig().getItem(), Integer.MAX_VALUE);
-				recipe.setExperienceReward(false);
-				recipe.setVillagerExperience(0);
-				InputTradeItem input = user.getDecorTrades().get(decor);
-				recipe.addIngredient(new ItemStack(input.getMaterial(), input.getAmount()));
+		List<MerchantRecipe> recipes = new ArrayList<>();
+		user.getDecorTrades().keySet().stream().sorted().forEach((decor) -> {
+			MerchantRecipe recipe = new MerchantRecipe(decor.getConfig().getItem(), Integer.MAX_VALUE);
+			recipe.setExperienceReward(false);
+			recipe.setVillagerExperience(0);
+			InputTradeItem input = user.getDecorTrades().get(decor);
+			recipe.addIngredient(new ItemStack(input.getMaterial(), input.getAmount()));
 
-				recipes.add(recipe);
-			});
+			recipes.add(recipe);
+		});
 
-			merchant = Bukkit.createMerchant();
-			merchant.setRecipes(recipes);
-		}
+		Merchant merchant = Bukkit.createMerchant();
+		merchant.setRecipes(recipes);
 
 		MenuType.MERCHANT.builder()
 			.merchant(merchant)

@@ -18,6 +18,7 @@ import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
 import gg.projecteden.nexus.models.nerd.Nerd;
 import gg.projecteden.nexus.utils.JsonBuilder;
 import gg.projecteden.nexus.utils.MaterialTag;
+import gg.projecteden.nexus.utils.MaterialTag.MatchMode;
 import gg.projecteden.nexus.utils.Nullables;
 import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
 import gg.projecteden.nexus.utils.StringUtils;
@@ -82,17 +83,21 @@ public enum Christmas26Challenge {
 	@RewardTitle("Presents!!!!")
 	@SchematicReward("presents")
 	ARMOR_TRIMS("1x Each Armor Trim", MaterialTag.ARMOR_TRIM.getValues()),
+	BOOKS("Books", 27 * 64, Material.BOOK),
 	@RewardTitle("Warp item to Tree")
 	@ListenerReward(WarpStoneReward.class)
 	ENDER_PEARLS("Ender Pearls", 27 * 16, Material.ENDER_PEARL),
+	FLOWERS("1x Each Flower", MaterialTag.ALL_FLOWERS.exclude("LEAVE", MatchMode.CONTAINS).getValues()),
 	@RewardTitle("Music around the Tree")
 	@SchematicReward("radio")
 	@ListenerReward(RadioReward.class)
 	DISCS("1x Each Music Disc", MaterialTag.MUSIC.getValues()),
 	GOLDEN_CARROTS("Golden Carrots", 27 * 64, Material.GOLDEN_CARROT),
+	PUMPKIN_PIE("Pumpkin Pie", 27 * 64, Material.PUMPKIN_PIE),
 	@RewardTitle("Wrap the Tree in Tinsel")
 	@SchematicReward("garland")
 	RED_WOOL("Red Wool", 27 * 64, Material.RED_WOOL),
+	HONEY_BLOCKS("Honey Blocks", 27 * 64, Material.HONEY_BLOCK),
 	SEEDS("Wheat Seeds", 54 * 64, Material.WHEAT_SEEDS),
 	COOKIES("Cookies", 27 * 64, Material.COOKIE),
 	MILK("Milk Buckets", 300, Material.MILK_BUCKET),

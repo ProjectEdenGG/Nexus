@@ -16,7 +16,6 @@ import org.bukkit.event.Listener;
 
 import static gg.projecteden.api.common.utils.Nullables.isNullOrEmpty;
 
-@Disabled
 @NoArgsConstructor
 public class HappyGhastSprint implements Listener {
 	private static final NamespacedKey ATTRIBUTE_KEY = new NamespacedKey(Nexus.getInstance(), "happy_ghast_sprint");
