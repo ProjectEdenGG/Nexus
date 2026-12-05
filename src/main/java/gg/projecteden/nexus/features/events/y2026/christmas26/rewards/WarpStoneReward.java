@@ -217,6 +217,7 @@ public class WarpStoneReward extends RewardListener {
 	}
 
 	public void give(Player player) {
+		if (SERVICE.get(player.getPlayer()).isGivenWarpStone()) return;
 		PlayerUtils.giveItemAndMailExcess(player, ITEM.clone(), WorldGroup.CHRISTMAS_26);
 		new JsonBuilder(StringUtils.getPrefix("Christmas Chaos"))
 			.next("You were given a &dWarp Stone &ebecause the Ender Pearl goal was met");

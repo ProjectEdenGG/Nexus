@@ -3,6 +3,7 @@ package gg.projecteden.nexus.features.events.y2026.christmas26;
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.Christmas26Challenge;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.Christmas26Modifier;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.ModifierAnnouncement;
+import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.models.WarningStage;
 import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.DecorReward;
 import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.WarpStoneReward;
 import gg.projecteden.nexus.framework.commands.models.CustomCommand;
@@ -27,6 +28,8 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Arrays;
 
 public class ChristmasChaosCommand extends CustomCommand {
@@ -110,21 +113,7 @@ public class ChristmasChaosCommand extends CustomCommand {
 	@Path("modifiers warn <stage>")
 	@Permission(Group.ADMIN)
 	void modifiersWarn(WarningStage stage) {
-		JsonBuilder json = new JsonBuilder().line().next("&7&o" + stage.getMessage()).line();
-		Christmas26.get().getOnlinePlayers().forEach(player -> {
-			json.send(player);
-			player.playSound(player.getLocation().clone().add(0, 10, 0), Sound.ITEM_GOAT_HORN_SOUND_5, 3f, .6f);
-		});
-	}
-
-	@Getter
-	@AllArgsConstructor
-	public enum WarningStage {
-		FAR("The horns of chaos echo in the distance..."),
-		NORMAL("The horns of chaos draw closer..."),
-		CLOSE("The horns of chaos are approaching...");
-
-		String message;
+		stage.announce();
 	}
 
 	@Path("modifiers remove <modifier> [--silent]")
@@ -148,6 +137,12 @@ public class ChristmasChaosCommand extends CustomCommand {
 		modifier.start();
 		if (!silent)
 			new ModifierAnnouncement(modifier, null);
+	}
+
+	@Path("modifier delay <modifier>")
+	@Permission(Group.ADMIN)
+	void modifierDelay(Christmas26Modifier modifier) {
+		SERVICE.edit0(user -> user.getModifierLastRollDays().put(modifier, LocalDate.now(ZoneId.of("America/New_York")).toEpochDay()));
 	}
 
 	@Path("modifiers list")

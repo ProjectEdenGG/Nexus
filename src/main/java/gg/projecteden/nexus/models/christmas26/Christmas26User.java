@@ -44,6 +44,9 @@ public class Christmas26User implements PlayerOwnedObject {
 	private List<CompletedChallenge> completedChallenges = new ArrayList<>();
 	private Map<DecorationType, InputTradeItem> decorTrades= new HashMap<>();
 	private List<Christmas26Modifier> activeModifiers = new ArrayList<>();
+	private Map<Christmas26Modifier, Long> modifierLastRollDays = new HashMap<>();
+	private Map<String, String> modifierStates = new HashMap<>();
+	private Map<String, Double> markedHealthLoss = new HashMap<>();
 
 	// user
 	private Location lastLocation;

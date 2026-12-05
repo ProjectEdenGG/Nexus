@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26.challenges;
 
+import com.destroystokyo.paper.MaterialTags;
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.Nexus;
 import gg.projecteden.nexus.features.events.y2026.christmas26.Christmas26;
@@ -91,7 +92,7 @@ public enum Christmas26Challenge {
 	@RewardTitle("Music around the Tree")
 	@SchematicReward("radio")
 	@ListenerReward(RadioReward.class)
-	DISCS("1x Each Music Disc", MaterialTag.MUSIC.getValues()),
+	DISCS("1x Each Music Disc", new MaterialTag("disc", MatchMode.CONTAINS).getValues()),
 	GOLDEN_CARROTS("Golden Carrots", 27 * 64, Material.GOLDEN_CARROT),
 	PUMPKIN_PIE("Pumpkin Pie", 27 * 64, Material.PUMPKIN_PIE),
 	@RewardTitle("Wrap the Tree in Tinsel")

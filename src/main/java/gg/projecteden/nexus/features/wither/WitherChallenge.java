@@ -24,6 +24,7 @@ import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.WorldEditUtils;
 import gg.projecteden.nexus.utils.WorldGuardUtils;
 import gg.projecteden.nexus.utils.worldgroup.SubWorldGroup;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import net.md_5.bungee.api.ChatColor;
@@ -238,6 +239,9 @@ public class WitherChallenge extends Feature implements Listener {
 		if (world.getName().equalsIgnoreCase("events") || SubWorldGroup.of(world) == SubWorldGroup.RESOURCE)
 			return;
 
+		if (WorldGroup.of(world) == WorldGroup.CHRISTMAS_26)
+			return;
+
 		if (!event.getSpawnReason().equals(CreatureSpawnEvent.SpawnReason.BUILD_WITHER))
 			return;
 
@@ -246,6 +250,9 @@ public class WitherChallenge extends Feature implements Listener {
 
 	@EventHandler
 	public void onWitherDeath(EntityDeathEvent event) {
+		if (WorldGroup.of(event.getEntity()) == WorldGroup.CHRISTMAS_26)
+			return;
+
 		if (event.getEntityType() == EntityType.WITHER)
 			event.getDrops().clear();
 	}

@@ -25,12 +25,19 @@ import java.util.UUID;
 
 public class SunBurnHandler extends ModifierListener {
 
+	private record State(Map<UUID, Integer> sunBurnTicks) { }
+
 	private int taskId;
 	private Map<UUID, Integer> sunBurnTicks = new HashMap<>();
 
 	@Override
 	public void onStart() {
-		this.taskId = Tasks.repeat(TickTime.SECOND, TickTime.SECOND, () -> {
+		State state = loadState(State.class);
+		if (state != null) {
+			sunBurnTicks.putAll(state.sunBurnTicks());
+		}
+
+		this.taskId = repeat(TickTime.SECOND, TickTime.SECOND, () -> {
 			Christmas26.get().getOnlinePlayers().forEach(player -> {
 				if (isInSun(player)) {
 					sunBurnTicks.put(player.getUniqueId(), Math.min(sunBurnTicks.getOrDefault(player.getUniqueId(), 0) + 1, 2));
@@ -48,7 +55,7 @@ public class SunBurnHandler extends ModifierListener {
 	}
 
 	private void damage(Player player) {
-		player.setHealth(Math.max(0.0, player.getHealth() - 1.0));
+		drainHealth(player, 1, 0);
 		if (!player.isDead()) {
 			player.playHurtAnimation(0.0f);
 			player.getWorld().playSound(
@@ -83,6 +90,12 @@ public class SunBurnHandler extends ModifierListener {
 
 	@Override
 	public void onStop() {
+		saveState(new State(sunBurnTicks));
+		Tasks.cancel(taskId);
+	}
+
+	@Override
+	public void onReset() {
 		Tasks.cancel(taskId);
 		Christmas26.get().getOnlinePlayers().forEach(this::extinguish);
 	}

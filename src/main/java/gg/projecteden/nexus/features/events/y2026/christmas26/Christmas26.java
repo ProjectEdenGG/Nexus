@@ -13,6 +13,7 @@ import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Q
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Rewards;
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Tasks;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.Christmas26Modifier;
+import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.ModifierRotation;
 import gg.projecteden.nexus.features.events.y2026.christmas26.sidebar.Christmas26Sidebar;
 import gg.projecteden.nexus.features.quests.QuestConfig;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
@@ -62,6 +63,8 @@ public class Christmas26 extends EdenEvent {
 	private static final Christmas26UserService SERVICE = new Christmas26UserService();
 	
 	private final List<ChallengeHologram> holograms = new ArrayList<>();
+	private final ModifierRotation modifierRotation = new ModifierRotation();
+	private final LanternSnowMeltListener lanternSnowMeltListener = new LanternSnowMeltListener();
 	@Getter
 	private final Location spawn = location(22.50, 64.00, -85.50, 90.00F, .00F);
 	@Getter
@@ -153,6 +156,7 @@ public class Christmas26 extends EdenEvent {
 		this.updateHolograms();
 
 		Nexus.registerListener(new Christmas26Listener());
+		Nexus.registerListener(lanternSnowMeltListener);
 
 		for (CompletedChallenge challenge : SERVICE.get0().getCompletedChallenges())
 			challenge.getChallenge().startReward();
@@ -160,10 +164,16 @@ public class Christmas26 extends EdenEvent {
 		Tasks.wait(TickTime.SECOND, () -> getPlayers().forEach(p -> getSidebar().handleJoin(p)));
 
 		enableActiveModifiers();
+		modifierRotation.start();
 	}
 
 	@Override
 	public void onStop() {
+		Nexus.unregisterListener(lanternSnowMeltListener);
+		modifierRotation.stop();
+		for (Christmas26Modifier modifier : Christmas26Modifier.values())
+			modifier.shutdown();
+
 		super.onStop();
 
 		for (int i = 0; i < 5; i++)

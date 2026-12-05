@@ -50,16 +50,19 @@ public class Christmas26Listener implements Listener {
 	public void handleJoin(Player player, boolean announceChaos) {
 		Tasks.wait(5, () -> Christmas26.get().getSidebar().handleJoin(player));
 		if (announceChaos)
-			Tasks.wait(10, () -> {
-				Christmas26User user = SERVICE.get0();
-				if (user.getActiveModifiers().isEmpty()) return;
-				JsonBuilder builder = new JsonBuilder().line().next("&6&lChaos").newline();
-				for (Christmas26Modifier modifier : user.getActiveModifiers())
-					builder.next(" &f- &c&l" + modifier.getTitle()).newline()
-						.next("&7" + modifier.getDescription()).newline();
+			Tasks.wait(10, () -> sendModifierSummary(player));
+	}
 
-				builder.send(player);
-			});
+	public static void sendModifierSummary(Player player) {
+		Christmas26User user = SERVICE.get0();
+		if (user.getActiveModifiers().isEmpty()) return;
+
+		JsonBuilder builder = new JsonBuilder().line().next("&6&lChaos").newline();
+		for (Christmas26Modifier modifier : user.getActiveModifiers())
+			builder.next(" &f- &c&l" + modifier.getTitle()).newline()
+				.next("&7" + modifier.getDescription()).newline();
+
+		builder.send(player);
 	}
 
 	public void handleQuit(@NotNull Player player) {
