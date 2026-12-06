@@ -7,6 +7,7 @@ import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
 import gg.projecteden.nexus.models.cooldown.CooldownService;
+import gg.projecteden.nexus.utils.Enchant;
 import gg.projecteden.nexus.utils.ItemBuilder;
 import gg.projecteden.nexus.utils.JsonBuilder;
 import gg.projecteden.nexus.utils.PlayerUtils;
@@ -26,16 +27,19 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Set;
 import java.util.UUID;
 
@@ -223,6 +227,19 @@ public class WarpStoneReward extends RewardListener {
 			.next("You were given a &dWarp Stone &ebecause the Ender Pearl goal was met");
 
 		SERVICE.edit(player, user -> user.setGivenWarpStone(true));
+	}
+
+	@EventHandler
+	public void onDeath(PlayerDeathEvent event) {
+		final Iterator<ItemStack> drops = event.getDrops().iterator();
+		while (drops.hasNext()) {
+			ItemStack drop = drops.next();
+			if (!isWarpStone(drop))
+				continue;
+
+			drops.remove();
+			event.getItemsToKeep().add(drop);
+		}
 	}
 
 }

@@ -98,6 +98,9 @@ public enum Christmas26Challenge {
 	@RewardTitle("Wrap the Tree in Tinsel")
 	@SchematicReward("garland")
 	RED_WOOL("Red Wool", 27 * 64, Material.RED_WOOL),
+	COPPER_LANTERN("Copper Lantern", 27 * 32, Material.COPPER_LANTERN),
+	QUARTZ("Quartz", 27 * 64, Material.QUARTZ),
+	REDSTONE("Redstone", 27 * 64, Material.REDSTONE),
 	HONEY_BLOCKS("Honey Blocks", 27 * 64, Material.HONEY_BLOCK),
 	SEEDS("Wheat Seeds", 54 * 64, Material.WHEAT_SEEDS),
 	COOKIES("Cookies", 27 * 64, Material.COOKIE),
