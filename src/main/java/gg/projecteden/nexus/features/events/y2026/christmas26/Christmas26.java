@@ -18,6 +18,7 @@ import gg.projecteden.nexus.features.events.y2026.christmas26.sidebar.Christmas2
 import gg.projecteden.nexus.features.quests.QuestConfig;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.framework.annotations.Date;
+import gg.projecteden.nexus.framework.features.Features;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
 import gg.projecteden.nexus.models.christmas26.Christmas26User.CompletedChallenge;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
@@ -77,6 +78,11 @@ public class Christmas26 extends EdenEvent {
 	}
 
 	public Christmas26() { instance = this; }
+
+	@Override
+	public String getName() {
+		return "Christmas Chaos";
+	}
 
 	@Override
 	public boolean isAtEvent(PlayerInteractEvent event) {

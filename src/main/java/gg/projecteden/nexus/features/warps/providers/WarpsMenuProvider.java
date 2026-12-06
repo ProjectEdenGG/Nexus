@@ -52,7 +52,7 @@ public class WarpsMenuProvider extends InventoryProvider {
 				var event = EdenEvent.getActiveEvent(viewer);
 				var buildContest = new BuildContestService().get0();
 
-				Supplier<ClickableItem> eventItem = () -> ClickableItem.of(event.getWarpMenuItem(), e -> command(event.getName().toLowerCase()));
+				Supplier<ClickableItem> eventItem = () -> ClickableItem.of(event.getWarpMenuItem(), e -> command(event.getName().toLowerCase().replace(" ", "")));
 				Supplier<ClickableItem> buildContestItem = () -> ClickableItem.of(buildContest.getItemStack(), e -> warp("buildcontest"));
 
 				if (buildContest.isActive() && buildContest.getItemStack() != null && event != null && event.getWarpMenuItem() != null) {
