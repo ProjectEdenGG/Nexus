@@ -5,7 +5,6 @@ import gg.projecteden.nexus.features.listeners.events.PlayerChangingWorldEvent;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
 import gg.projecteden.nexus.utils.JsonBuilder;
-import gg.projecteden.nexus.utils.PlayerUtils.Dev;
 import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import org.bukkit.entity.Player;
@@ -15,6 +14,10 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
+import tech.blastmc.holograms.api.events.HologramSpawnEvent;
+import tech.blastmc.holograms.api.models.line.Offset;
+
+import java.util.List;
 
 public class Christmas26Listener implements Listener {
 
@@ -67,6 +70,21 @@ public class Christmas26Listener implements Listener {
 
 	public void handleQuit(@NotNull Player player) {
 		Christmas26.get().getSidebar().handleQuit(player);
+	}
+
+	@EventHandler
+	public void onHologramShow(HologramSpawnEvent event) {
+		String id = event.getHologram().getId();
+		if (id == null || !id.startsWith("christmas_chaos_") || id.equals("christmas_chaos_0")) return;
+
+		var hasSeenCutscene = SERVICE.get0().getStage().getHasSeenCutscene();
+		if (hasSeenCutscene == null || hasSeenCutscene.test(event.getPlayer())) return;
+
+		event.setLines(List.of(
+			"&6&lSanta is appeased for now",
+			"&f&oNew donation goals will appear soon",
+			Offset.of(1.5f)
+		));
 	}
 
 }

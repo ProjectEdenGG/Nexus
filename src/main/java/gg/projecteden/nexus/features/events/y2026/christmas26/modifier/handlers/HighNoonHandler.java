@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26.modifier.handlers;
 
+import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.features.events.y2026.christmas26.Christmas26;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.models.ModifierListener;
 import gg.projecteden.nexus.utils.Tasks;
@@ -20,7 +21,7 @@ public class HighNoonHandler extends ModifierListener {
 	private record State(Map<UUID, Integer> lifted, long warnedDay, long liftedDay) { }
 
 	private static final long NOON = 6_000;
-	private static final int LIFT_TICKS = 12;
+	private static final int LIFT_TICKS = Math.toIntExact(TickTime.SECOND.x(10));
 	private static final int FALL_PROTECTION_TICKS = 100;
 	private final Map<UUID, Integer> lifted = new HashMap<>();
 	private long warnedDay = Long.MIN_VALUE;
@@ -74,7 +75,7 @@ public class HighNoonHandler extends ModifierListener {
 		var world = Christmas26.get().getOverworld();
 		for (Player player : world.getPlayers()) {
 			int ticks = lifted.getOrDefault(player.getUniqueId(), 0);
-			if (ticks > FALL_PROTECTION_TICKS - LIFT_TICKS && isParticipating(player))
+			if (ticks > FALL_PROTECTION_TICKS && isParticipating(player))
 				player.setVelocity(player.getVelocity().setY(Math.min(.8, player.getVelocity().getY() + .16)));
 		}
 		lifted.replaceAll((id, ticks) -> ticks - 1);
@@ -84,7 +85,7 @@ public class HighNoonHandler extends ModifierListener {
 		long day = Math.floorDiv(world.getFullTime(), 24_000);
 		if (time >= NOON - 200 && time < NOON && warnedDay != day) {
 			warnedDay = day;
-			announce("&dHalf the Sky: Get under cover before noon!");
+			announce("&cHigh Noon: Get under cover before noon!");
 			world.getPlayers().forEach(player -> player.playSound(player.getLocation(), Sound.ITEM_GOAT_HORN_SOUND_5, 1, 1));
 		}
 		if (time >= NOON && time < NOON + 20 && warnedDay == day && liftedDay != day) {
@@ -99,7 +100,7 @@ public class HighNoonHandler extends ModifierListener {
 		var eyes = player.getEyeLocation();
 		if (player.getWorld().getHighestBlockYAt(eyes, HeightMap.MOTION_BLOCKING) >= eyes.getBlockY()) return;
 
-		lifted.put(player.getUniqueId(), FALL_PROTECTION_TICKS);
+		lifted.put(player.getUniqueId(), LIFT_TICKS + FALL_PROTECTION_TICKS);
 		player.setFallDistance(0);
 		player.setVelocity(player.getVelocity().setY(.15));
 	}

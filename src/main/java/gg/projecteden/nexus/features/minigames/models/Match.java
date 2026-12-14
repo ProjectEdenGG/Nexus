@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.minigames.models;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.Nexus;
 import gg.projecteden.nexus.features.discord.Discord;
@@ -784,7 +785,7 @@ public class Match implements ForwardingAudience {
 						match.getOnlineMinigamersAndSpectators().forEach(minigamer -> {
 							MinigamerDisplayTimerEvent event = new MinigamerDisplayTimerEvent(minigamer, time);
 							if (event.callEvent())
-								minigamer.sendActionBar(event.getContents());
+								ActionBarUtils.sendActionBar(minigamer.getPlayer(), event.getContents());
 						});
 					} else {
 						if (match.getMechanic().shouldAutoEndOnZeroTimeLeft())

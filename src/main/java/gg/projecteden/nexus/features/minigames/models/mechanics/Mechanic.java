@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.minigames.models.mechanics;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.api.common.utils.ReflectionUtils;
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.api.common.utils.TimeUtils.Timespan;
@@ -608,7 +609,7 @@ public abstract class Mechanic implements Listener, Named, HasDescription, Compo
 	}
 
 	public static void sendActionBarWithTimer(@NotNull Minigamer minigamer, @NotNull ComponentLike message) {
-		minigamer.sendActionBar(new JsonBuilder(Timespan.ofSeconds(minigamer.getMatch().getTimer().getTime()).format()).next(" | ").next(message));
+		ActionBarUtils.sendActionBar(minigamer.getPlayer(), new JsonBuilder(Timespan.ofSeconds(minigamer.getMatch().getTimer().getTime()).format()).next(" | ").next(message));
 	}
 
 	public boolean showTeamOnDeath() {

@@ -34,7 +34,7 @@ public abstract class AttributeModifierListener extends ModifierListener {
 			instance.addTransientModifier(new AttributeModifier(key, amount, operation));
 	}
 
-	private void clear(Player player) {
+	protected void clear(Player player) {
 		for (Attribute attribute : attributes) {
 			var instance = Objects.requireNonNull(player.getAttribute(attribute));
 			if (instance.getModifier(key) == null) continue;

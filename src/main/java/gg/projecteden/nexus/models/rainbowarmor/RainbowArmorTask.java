@@ -114,7 +114,7 @@ public class RainbowArmorTask {
 				if (item.getItemMeta() instanceof LeatherArmorMeta)
 					add(item);
 				else
-					add(new ItemBuilder(slot.getLeather()).enchants(item).build());
+					add(new ItemBuilder(slot.getLeather()).enchants(item).trim(item).build());
 			}
 		}}.toArray(ItemStack[]::new);
 	}

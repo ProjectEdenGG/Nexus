@@ -2,6 +2,7 @@ package gg.projecteden.nexus.features.resourcepack;
 
 import gg.projecteden.api.common.utils.Env;
 import gg.projecteden.nexus.Nexus;
+import gg.projecteden.nexus.features.dialogue.DialogueRegistry;
 import gg.projecteden.nexus.features.resourcepack.decoration.Decorations;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelInstance;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
@@ -103,6 +104,7 @@ public class ResourcePack extends Feature implements Listener {
 		if (models != null)
 			models.clear();
 		rootFolder = null;
+		DialogueRegistry.clear();
 
 		Decorations.onStop();
 	}
@@ -149,6 +151,8 @@ public class ResourcePack extends Feature implements Listener {
 				Nexus.warn("Failed to load resource pack font file");
 				ex.printStackTrace();
 			}
+
+			DialogueRegistry.reload(zipFile.getPath("/assets/minecraft"));
 
 			Debug.log("Walking RP files...");
 			for (Path root : zipFile.getRootDirectories()) {

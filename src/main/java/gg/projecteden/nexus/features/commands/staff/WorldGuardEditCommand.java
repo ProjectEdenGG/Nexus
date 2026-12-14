@@ -12,12 +12,14 @@ import gg.projecteden.nexus.framework.commands.models.annotations.Permission;
 import gg.projecteden.nexus.framework.commands.models.annotations.Permission.Group;
 import gg.projecteden.nexus.framework.commands.models.annotations.TabCompleterFor;
 import gg.projecteden.nexus.framework.commands.models.events.CommandEvent;
+import gg.projecteden.nexus.utils.ActionBarPill;
 import gg.projecteden.nexus.utils.LuckPermsUtils.PermissionChange;
 import gg.projecteden.nexus.utils.WorldGuardFlagUtils;
 import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import net.dv8tion.jda.annotations.ReplaceWith;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -34,6 +36,11 @@ public class WorldGuardEditCommand extends CustomCommand implements Listener {
 	@Deprecated
 	@ReplaceWith("canWorldGuardEdit")
 	private static final String PERMISSION = "worldguard.region.bypass.*";
+
+	static {
+		new ActionBarPill(ActionBarPill.Side.RIGHT, "WGEDIT", NamedTextColor.GREEN, "WorldGuard editing enabled", -10)
+			.watch("wgedit", WorldGuardEditCommand::isEnabled);
+	}
 
 	public WorldGuardEditCommand(@NonNull CommandEvent event) {
 		super(event);

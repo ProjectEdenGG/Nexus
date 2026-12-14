@@ -16,6 +16,7 @@ repositories {
         content {
             includeGroup("gg.projecteden")
             includeGroup("net.coreprotect")
+            includeModule("tech.blastmc.holograms", "HologramsAPI")
         }
     }
     mavenCentral()
@@ -83,7 +84,7 @@ dependencies {
     compileOnly("mysql:mysql-connector-java:8.0.33")
     compileOnly("org.slf4j:slf4j-api:2.0.5")
     compileOnly("gg.projecteden.crates:api:1.0.7-SNAPSHOT")
-    compileOnly("tech.blastmc.holograms:HologramsAPI:1.2.0-SNAPSHOT")
+    compileOnly("tech.blastmc.holograms:HologramsAPI:1.3.0-SNAPSHOT")
     compileOnly("fr.moribus:ImageOnMap:4.3.1-EDEN")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7")
     compileOnly("net.luckperms:api:5.5")

@@ -20,6 +20,7 @@ import gg.projecteden.nexus.models.mcmmo.McMMOPrestigeUser;
 import gg.projecteden.nexus.models.mcmmo.McMMOPrestigeUserService;
 import gg.projecteden.nexus.utils.ItemBuilder;
 import gg.projecteden.nexus.utils.JsonBuilder;
+import gg.projecteden.nexus.utils.PixelSpacing;
 import gg.projecteden.nexus.utils.StringUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
@@ -83,7 +84,7 @@ public class ClaimRewardMenu extends InventoryProvider {
 		if (skill == null)
 			return new JsonBuilder(InventoryTexture.GUI_MCMMO_PRESTIGE.getMenuTexture())
 				.next(MenuText.centered("MASTERY", NamedTextColor.WHITE, 88))
-				.next(MenuText.space(30))
+				.next(PixelSpacing.ofUnits(30))
 				.next(Component.text("\uE100\uE014".repeat(lineLength), NamedTextColor.WHITE).font(NamespacedKey.minecraft("mcmmo/line"))).build();
 
 		JsonBuilder builder = new JsonBuilder((containsEnchants && !enchantsOnly)?
@@ -95,15 +96,15 @@ public class ClaimRewardMenu extends InventoryProvider {
 		Component PERKS = Component.text("PERKS").font(NamespacedKey.minecraft("mcmmo/label"));
 
 		if (enchantsOnly)
-			builder.next(MenuText.space(1075)).next(GEMS)
-				.next(MenuText.space(-1515));
+			builder.next(PixelSpacing.ofUnits(1075)).next(GEMS)
+				.next(PixelSpacing.ofUnits(-1515));
 		else if (!containsEnchants)
-			builder.next(MenuText.space(1025)).next(PERKS)
-				.next(MenuText.space(-1570));
+			builder.next(PixelSpacing.ofUnits(1025)).next(PERKS)
+				.next(PixelSpacing.ofUnits(-1570));
 		else
-			builder.next(MenuText.space(425)).next(PERKS)
-				.next(MenuText.space(650)).next(GEMS)
-				.next(MenuText.space(-2090));
+			builder.next(PixelSpacing.ofUnits(425)).next(PERKS)
+				.next(PixelSpacing.ofUnits(650)).next(GEMS)
+				.next(PixelSpacing.ofUnits(-2090));
 
 		McMMOPrestigeUser user = SERVICE.get(getViewer());
 		if (user.getPrestigeExperience().getOrDefault(skill, 0d) > McMMOPrestigeListener.XP_TO_MASTERY_REWARD)

@@ -61,6 +61,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.AxolotlBucketMeta;
 import org.bukkit.inventory.meta.BannerMeta;
 import org.bukkit.inventory.meta.BlockStateMeta;
@@ -75,6 +76,7 @@ import org.bukkit.inventory.meta.MapMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.inventory.meta.Repairable;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.map.MapRenderer;
 import org.bukkit.map.MapView;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -455,7 +457,20 @@ public class ItemBuilder implements Cloneable, Supplier<ItemStack> {
 		return this;
     }
 
-    @AllArgsConstructor
+	public ItemBuilder trim(ArmorTrim trim) {
+		if (!(itemMeta instanceof ArmorMeta armorMeta)) return this;
+		armorMeta.setTrim(trim);
+		return this;
+	}
+
+	public ItemBuilder trim(ItemStack copyFrom) {
+		if (!(itemMeta instanceof ArmorMeta armorMeta)) return this;
+		if (!(copyFrom.getItemMeta() instanceof ArmorMeta copyFromArmorMeta)) return this;
+		armorMeta.setTrim(copyFromArmorMeta.getTrim());
+		return this;
+	}
+
+	@AllArgsConstructor
 	public enum ItemFlags {
 		HIDE_ALL(itemFlag -> itemFlag.name().startsWith("HIDE_")),
 		;

@@ -17,6 +17,8 @@ import gg.projecteden.nexus.models.mode.ModeUser;
 import gg.projecteden.nexus.models.mode.ModeUser.FlightMode;
 import gg.projecteden.nexus.models.mode.ModeUserService;
 import gg.projecteden.nexus.models.nerd.Rank;
+import gg.projecteden.nexus.utils.ActionBarPill;
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.nexus.utils.PlayerUtils;
 import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
 import gg.projecteden.nexus.utils.Tasks;
@@ -24,6 +26,7 @@ import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -40,6 +43,9 @@ import java.util.Set;
 @NoArgsConstructor
 @Cooldown(value = TimeUtils.TickTime.SECOND, x = 10, bypass = Group.SENIOR_STAFF)
 public class FlyCommand extends CustomCommand implements Listener {
+	private static final ActionBarPill PILL = new ActionBarPill(ActionBarPill.Side.LEFT, "FLY",
+		TextColor.color(0x66BFFF), "Flight enabled", -5);
+
 	private final ModeUserService service = new ModeUserService();
 	private ModeUser user;
 
@@ -103,6 +109,8 @@ public class FlyCommand extends CustomCommand implements Listener {
 		if (player.getGameMode() == GameMode.SPECTATOR)
 			return;
 
+
+		ActionBarUtils.clear(player, "fly");
 		player.setFallDistance(0);
 		PlayerUtils.setAllowFlight(player, false, reason);
 		PlayerUtils.setFlying(player, false, reason);
@@ -116,6 +124,8 @@ public class FlyCommand extends CustomCommand implements Listener {
 	public static void on(Player player, String reason) {
 		player.setFallDistance(0);
 		PlayerUtils.setAllowFlight(player, true, reason);
+		if (player.getAllowFlight())
+			PILL.show(player, "fly");
 		updateModeUser(player);
 	}
 
@@ -130,6 +140,12 @@ public class FlyCommand extends CustomCommand implements Listener {
 	}
 
 	static {
+		Tasks.repeat(0, TimeUtils.TickTime.SECOND.x(2), () -> {
+			for (Player player : OnlinePlayers.getAll())
+				if (player.getAllowFlight())
+					PILL.show(player, "fly");
+		});
+
 		Tasks.repeat(0, 10, () -> {
 			for (WorldGroup survivalGroup : WorldGroup.getSurvivalModeGroups())
 				for (Player player : OnlinePlayers.where().worldGroup(survivalGroup).get())

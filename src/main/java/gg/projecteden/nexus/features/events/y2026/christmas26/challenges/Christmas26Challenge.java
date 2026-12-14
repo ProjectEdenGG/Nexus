@@ -102,14 +102,17 @@ public enum Christmas26Challenge {
 	QUARTZ("Quartz", 27 * 64, Material.QUARTZ),
 	REDSTONE("Redstone", 27 * 64, Material.REDSTONE),
 	HONEY_BLOCKS("Honey Blocks", 27 * 64, Material.HONEY_BLOCK),
-	SEEDS("Wheat Seeds", 54 * 64, Material.WHEAT_SEEDS),
+	@RewardTitle("Santa Visits the Town")
 	COOKIES("Cookies", 27 * 64, Material.COOKIE),
+	@RewardTitle("Santa Visits the Town")
 	MILK("Milk Buckets", 300, Material.MILK_BUCKET),
+	@RewardTitle("Santa Visits the Town")
+	BERRIES("Sweet Berries", 27 * 64, Material.SWEET_BERRIES),
+	@RewardTitle("Santa Visits the Town")
+	SHULKER_SHELLS("Shulker Shells", 18 * 64, Material.SHULKER_SHELL),
 	@RewardTitle("Tree Topper")
 	@SchematicReward("star")
-	NETHER_STARS("Nether Stars", 16, Material.NETHER_STAR),
-	SCULK("Sculk", 27 * 64, Material.SCULK),
-	;
+	NETHER_STARS("Nether Stars", 16, Material.NETHER_STAR);
 
 	Christmas26Challenge(String title, int amount, Material material) {
 		this.title = title;
@@ -151,8 +154,7 @@ public enum Christmas26Challenge {
 		user.getActiveChallenges()[index] = null;
 
 		Christmas26Challenge replacement = getReplacement(user);
-		if (replacement != null)
-			user.getActiveChallenges()[index] = new ChallengeProgress(replacement);
+		user.getActiveChallenges()[index] = replacement == null ? null : new ChallengeProgress(replacement);
 
 		JsonBuilder json = new JsonBuilder(StringUtils.getPrefix("Christmas Chaos")).next(Nerd.of(player).getColoredName() + " &ehas completed the &c&l" + getTitle() + " &echallenge!");
 		if (replacement != null)
@@ -164,6 +166,8 @@ public enum Christmas26Challenge {
 	}
 
 	private static Christmas26Challenge getReplacement(Christmas26User user) {
+		if (user.isPaused()) return null;
+
 		var unavailable = EnumSet.noneOf(Christmas26Challenge.class);
 
 		for (ChallengeProgress progress : user.getActiveChallenges()) {

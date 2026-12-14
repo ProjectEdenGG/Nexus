@@ -5,6 +5,7 @@ import gg.projecteden.nexus.Nexus;
 import gg.projecteden.nexus.features.events.EdenEvent;
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.ChallengeHologram;
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.Christmas26Challenge;
+import gg.projecteden.nexus.features.events.y2026.christmas26.cutscenes.CutsceneTriggerListener;
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Effects;
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Entities;
 import gg.projecteden.nexus.features.events.y2026.christmas26.event.Christmas26Items;
@@ -18,13 +19,14 @@ import gg.projecteden.nexus.features.events.y2026.christmas26.sidebar.Christmas2
 import gg.projecteden.nexus.features.quests.QuestConfig;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.framework.annotations.Date;
-import gg.projecteden.nexus.framework.features.Features;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
+import gg.projecteden.nexus.models.christmas26.Christmas26User.ChallengeProgress;
 import gg.projecteden.nexus.models.christmas26.Christmas26User.CompletedChallenge;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
 import gg.projecteden.nexus.models.warps.WarpType;
 import gg.projecteden.nexus.utils.ItemBuilder;
 import gg.projecteden.nexus.utils.JsonBuilder;
+import gg.projecteden.nexus.utils.PlayerUtils.Dev;
 import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
 import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
@@ -32,14 +34,16 @@ import gg.projecteden.parchment.HasLocation;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 import tech.blastmc.holograms.api.HologramsAPI;
+import tech.blastmc.holograms.api.events.HologramLineSpawnEvent;
+import tech.blastmc.holograms.api.events.HologramSpawnEvent;
 import tech.blastmc.holograms.api.models.Hologram;
-import tech.blastmc.holograms.api.models.line.Offset;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +66,8 @@ public class Christmas26 extends EdenEvent {
 
 	private static Christmas26 instance;
 	private static final Christmas26UserService SERVICE = new Christmas26UserService();
-	
+
+	@Getter
 	private final List<ChallengeHologram> holograms = new ArrayList<>();
 	private final ModifierRotation modifierRotation = new ModifierRotation();
 	private final LanternSnowMeltListener lanternSnowMeltListener = new LanternSnowMeltListener();
@@ -108,6 +113,10 @@ public class Christmas26 extends EdenEvent {
 	@Override
 	public String getMotd() {
 		return "&b❄ ❄ &cChristmas &fChaos &cEvent &b❄ ❄";
+	}
+
+	public Christmas26UserService getUserService() {
+		return SERVICE;
 	}
 
 	@Override
@@ -159,10 +168,19 @@ public class Christmas26 extends EdenEvent {
 	@Override
 	public void onStart() {
 		super.onStart();
-		this.updateHolograms();
+
+		for (ChallengeProgress activeChallenge : SERVICE.get0().getActiveChallenges())
+			if (activeChallenge != null && activeChallenge.getChallenge() == Christmas26Challenge.DISCS) {
+				activeChallenge.getGatheredMaterials().remove(Material.NOTE_BLOCK);
+				activeChallenge.setGatheredAmount(activeChallenge.getGatheredMaterials().size());
+			}
+		SERVICE.save(SERVICE.get0());
 
 		Nexus.registerListener(new Christmas26Listener());
+		Nexus.registerListener(new CutsceneTriggerListener());
 		Nexus.registerListener(lanternSnowMeltListener);
+
+		this.updateHolograms();
 
 		for (CompletedChallenge challenge : SERVICE.get0().getCompletedChallenges())
 			challenge.getChallenge().startReward();
@@ -196,8 +214,10 @@ public class Christmas26 extends EdenEvent {
 		this.holograms.clear();
 
 		for (int i = 0; i < user.getActiveChallenges().length; i++) {
-			if (user.getActiveChallenges()[i] != null)
-				holograms.add(new ChallengeHologram(i, user.getActiveChallenges()[i].getChallenge()));
+			if (user.getActiveChallenges()[i] != null || (user.isPaused() && i > 0)) {
+				ChallengeProgress progress = user.getActiveChallenges()[i];
+				holograms.add(new ChallengeHologram(i, progress == null ? null : progress.getChallenge()));
+			}
 			else {
 				Hologram hologram = HologramsAPI.byId(getOverworld(), "christmas_chaos_" + i);
 				while (!hologram.getLines().isEmpty())

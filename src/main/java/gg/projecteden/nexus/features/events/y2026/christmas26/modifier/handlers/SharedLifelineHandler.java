@@ -1,8 +1,10 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26.modifier.handlers;
 
 import gg.projecteden.nexus.features.events.y2026.christmas26.Christmas26;
-import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.models.ModifierListener;
+import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.models.AttributeModifierListener;
 import gg.projecteden.nexus.utils.Tasks;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier.Operation;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -14,102 +16,107 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class SharedLifelineHandler extends ModifierListener {
+public class SharedLifelineHandler extends AttributeModifierListener {
 
-	private record State(Map<UUID, Double> sharedHealth, double fraction, double lethalLoss, boolean initialized) { }
+	private static final double MAX_HEALTH = 40;
 
-	private final Map<UUID, Double> sharedHealth = new HashMap<>();
-	private double fraction = 1;
-	private double lethalLoss;
-	private boolean initialized;
-	private boolean collapsing;
+	private record State(Double health) { }
+
+	private final Map<UUID, Double> lastSyncedHealth = new HashMap<>();
+	private double health = MAX_HEALTH;
+	private boolean lethalHit;
 	private int taskId;
+
+	public SharedLifelineHandler() {
+		super("shared_lifeline", Attribute.MAX_HEALTH);
+	}
 
 	@Override
 	public void onStart() {
 		State state = loadState(State.class);
-		if (state != null) {
-			sharedHealth.putAll(state.sharedHealth());
-			fraction = state.fraction();
-			lethalLoss = state.lethalLoss();
-			initialized = state.initialized();
-		}
-
+		if (state != null && state.health() != null)
+			health = state.health();
+		lethalHit = health <= 0;
+		syncHealth();
 		taskId = repeat(1, 1, this::syncHealth);
 	}
 
 	@Override
 	public void onStop() {
-		saveState(new State(sharedHealth, fraction, lethalLoss, initialized));
-		Tasks.cancel(taskId);
-		sharedHealth.clear();
+		saveState(new State(lethalHit ? 0 : health));
+		onReset();
 	}
 
 	@Override
 	public void onReset() {
 		Tasks.cancel(taskId);
-		sharedHealth.clear();
+		lastSyncedHealth.clear();
+		super.onReset();
+	}
+
+	private void syncHealth() {
+		var online = Christmas26.get().getOnlinePlayers().get();
+		var players = online.stream().filter(this::isParticipating).toList();
+		for (Player player : online) {
+			if (!isParticipating(player))
+				clear(player);
+		}
+		if (players.isEmpty()) {
+			lastSyncedHealth.clear();
+			return;
+		}
+
+		double change = 0;
+		for (Player player : players) {
+			double current = player.getHealth();
+			double previous = lastSyncedHealth.getOrDefault(player.getUniqueId(), current);
+			change += current - Math.min(previous, player.getMaxHealth());
+			if (Math.abs(player.getMaxHealth() - MAX_HEALTH) > 1e-6) {
+				setModifier(player, Attribute.MAX_HEALTH, 0, Operation.MULTIPLY_SCALAR_1);
+				setModifier(player, Attribute.MAX_HEALTH, MAX_HEALTH / player.getMaxHealth() - 1, Operation.MULTIPLY_SCALAR_1);
+			}
+		}
+
+		health = lethalHit ? 0 : Math.clamp(health + change, 0, MAX_HEALTH);
+		lastSyncedHealth.clear();
+		for (Player player : players) {
+			double target = Math.min(health, player.getMaxHealth());
+			double current = player.getHealth();
+			if (target < current - 1e-6)
+				drainHealth(player, current - target, target);
+			else if (target != current)
+				player.setHealth(target);
+			if (!player.isDead())
+				lastSyncedHealth.put(player.getUniqueId(), player.getHealth());
+		}
+		if (health == 0) {
+			health = MAX_HEALTH;
+			lethalHit = false;
+		}
 	}
 
 	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
 	public void onDeath(PlayerDeathEvent event) {
-		if (!isActive() || collapsing) return;
+		Double previous = lastSyncedHealth.get(event.getEntity().getUniqueId());
+		if (!isActive() || previous == null) return;
 
-		var player = event.getEntity();
-		var previous = sharedHealth.get(player.getUniqueId());
-		if (previous == null) return;
-
-		double reviveHealth = Math.min(1, previous);
-		event.setReviveHealth(reviveHealth);
+		event.setReviveHealth(Math.min(1, previous));
 		event.setCancelled(true);
-		lethalLoss += reviveHealth;
+		lethalHit = true;
 	}
 
+	@Override
 	@EventHandler
 	public void onWorldChange(PlayerChangedWorldEvent event) {
+		super.onWorldChange(event);
 		if (!isParticipating(event.getPlayer()))
-			sharedHealth.remove(event.getPlayer().getUniqueId());
+			lastSyncedHealth.remove(event.getPlayer().getUniqueId());
 	}
 
+	@Override
 	@EventHandler
 	public void onQuit(PlayerQuitEvent event) {
-		sharedHealth.remove(event.getPlayer().getUniqueId());
-	}
-
-	private void syncHealth() {
-		var players = Christmas26.get().getOnlinePlayers().get().stream().filter(this::isParticipating).toList();
-		if (players.isEmpty()) return;
-
-		double change = -lethalLoss;
-		double current = 0;
-		double maximum = 0;
-		for (Player player : players) {
-			double health = player.getHealth();
-			double maxHealth = player.getMaxHealth();
-			double previous = sharedHealth.getOrDefault(player.getUniqueId(), health);
-			change += health - Math.min(previous, maxHealth);
-			current += health;
-			maximum += maxHealth;
-		}
-
-		fraction = initialized ? Math.clamp(fraction + change / maximum, 0, 1) : current / maximum;
-		initialized = true;
-		lethalLoss = 0;
-
-		sharedHealth.clear();
-		if (fraction <= 1e-6) {
-			collapsing = true;
-			players.forEach(player -> player.setHealth(0));
-			collapsing = false;
-			initialized = false;
-			fraction = 1;
-			return;
-		}
-
-		for (Player player : players) {
-			double health = player.getMaxHealth() * fraction;
-			player.setHealth(health);
-			sharedHealth.put(player.getUniqueId(), player.getHealth());
-		}
+		lastSyncedHealth.remove(event.getPlayer().getUniqueId());
+		super.onQuit(event);
 	}
 }

@@ -45,8 +45,7 @@ import java.util.function.Consumer;
 @RequiredArgsConstructor
 public class ChallengeHologram {
 	private final int index;
-	@NonNull
-	private Christmas26Challenge challenge;
+	private final Christmas26Challenge challenge;
 	private Hologram hologram;
 
 	public void setup() {
@@ -58,49 +57,60 @@ public class ChallengeHologram {
 			hologram.removeLine(hologram.getLines().size() - 1);
 
 		List<Object> lines = new ArrayList<>();
-		lines.add("&f❄ &c&l" + challenge.getTitle() + " &f❄");
-		lines.add(Offset.of(.1f));
-		lines.add(challenge.getDisplayItem());
-		lines.add(Offset.of(.1f));
-
-		Christmas26User user = new Christmas26UserService().get0();
-		ChallengeProgress activeChallenge = user.getActiveChallenges()[index];
-
-		int collected = activeChallenge.getGatheredAmount();
-		int target = challenge.getTotalAmount();
-
-		int diffClickIndex = -1;
-		lines.add(StringUtils.ProgressBar.builder().length(30).summaryStyle(SummaryStyle.PERCENT).goal(target).progress(collected).build());
-		lines.add("&7%s/%s%s".formatted(collected, target, challenge.getAmount() == 0 ? "" : " (%sstx)".formatted(target / challenge.getMaterial().getMaxStackSize())));
 		Location loc = hologram.getLocation().clone();
 		loc.setY(65.3);
-		double textHeight = Offset.text().getValue();
-		if (challenge.getAmount() == 0) {
-			lines.add("&7&o[Shift Click to View Missing]");
-			loc.subtract(0, textHeight, 0);
-		}
 
-		if (challenge.hasReward()) {
-			Offset rewardGap = Offset.of(.1f);
-			lines.add(rewardGap);
-			lines.add("&f⭐ &6Reward &f⭐");
-			lines.add("&f" + challenge.getRewardTitle());
-			loc.subtract(0, textHeight * 2 + rewardGap.getValue(), 0);
+		if (challenge == null) {
+			lines.add("&6&lSanta is appeased for now");
+			lines.add("&f&oNew donation goals will appear soon");
+			loc.add(0, .2f, 0);
+			loc.add(0, Offset.text().getValue() * 2, 0);
+		}
+		else {
+			lines.add("&f❄ &c&l" + challenge.getTitle() + " &f❄");
+			lines.add(Offset.of(.1f));
+			lines.add(challenge.getDisplayItem());
+			lines.add(Offset.of(.1f));
+
+			Christmas26User user = new Christmas26UserService().get0();
+			ChallengeProgress activeChallenge = user.getActiveChallenges()[index];
+
+			int collected = activeChallenge.getGatheredAmount();
+			int target = challenge.getTotalAmount();
+
+			lines.add(StringUtils.ProgressBar.builder().length(30).summaryStyle(SummaryStyle.PERCENT).goal(target).progress(collected).build());
+			lines.add("&7%s/%s%s".formatted(collected, target, challenge.getAmount() == 0 ? "" : " (%sstx)".formatted(target / challenge.getMaterial().getMaxStackSize())));
+
+			double textHeight = Offset.text().getValue();
+			if (challenge.getAmount() == 0) {
+				lines.add("&7&o[Shift Click to View Missing]");
+				loc.subtract(0, textHeight, 0);
+			}
+
+			if (challenge.hasReward()) {
+				Offset rewardGap = Offset.of(.1f);
+				lines.add(rewardGap);
+				lines.add("&f⭐ &6Reward &f⭐");
+				lines.add("&f" + challenge.getRewardTitle());
+				loc.subtract(0, textHeight * 2 + rewardGap.getValue(), 0);
+			}
 		}
 
 		this.hologram.setLines(lines);
 		this.hologram.setInteractable(true);
 		this.hologram.setLocation(loc);
 
-		Consumer<Player> onClick = player -> {
-			if (challenge.getAmount() == 0 && player.isSneaking())
-				new ViewMissingMenu(index).open(player);
-			else
-				new ChallengeDonationMenu(index, player);
-		};
+		if (challenge != null) {
+			Consumer<Player> onClick = player -> {
+				if (challenge.getAmount() == 0 && player.isSneaking())
+					new ViewMissingMenu(index).open(player);
+				else
+					new ChallengeDonationMenu(index, player);
+			};
 
-		for (HologramLine hologramLine : hologram.getLines())
-			hologramLine.setClickListener(onClick);
+			for (HologramLine hologramLine : hologram.getLines())
+				hologramLine.setClickListener(onClick);
+		}
 
 		hologram.update();
 	}

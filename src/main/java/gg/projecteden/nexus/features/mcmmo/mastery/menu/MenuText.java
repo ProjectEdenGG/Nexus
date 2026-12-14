@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.mcmmo.mastery.menu;
 
+import gg.projecteden.nexus.utils.PixelSpacing;
 import java.util.Map;
 
 import net.kyori.adventure.text.Component;
@@ -8,8 +9,6 @@ import org.bukkit.NamespacedKey;
 
 public final class MenuText {
     private static final NamespacedKey TITLE = NamespacedKey.minecraft("mcmmo/title");
-    private static final NamespacedKey SPACING = NamespacedKey.minecraft("mcmmo/spacing");
-    private static final int UNITS_PER_PIXEL = 16;
     private static final int TITLE_ORIGIN_X = 8;
 
     // Unkerned Upheaval TT advances in GUI pixels at the title font size of 20.
@@ -112,12 +111,12 @@ public final class MenuText {
     );
 
     public static Component centered(String text, TextColor color, float centerX) {
-        int widthUnits = Math.round(width(text) * UNITS_PER_PIXEL);
-        int start = Math.round((centerX - TITLE_ORIGIN_X) * UNITS_PER_PIXEL - widthUnits / 2f);
+        int widthUnits = Math.round(width(text) * PixelSpacing.UNITS_PER_PIXEL);
+        int start = Math.round((centerX - TITLE_ORIGIN_X) * PixelSpacing.UNITS_PER_PIXEL - widthUnits / 2f);
         return Component.empty()
-            .append(space(start))
+            .append(PixelSpacing.ofUnits(start))
             .append(Component.text(text, color).font(TITLE))
-            .append(space(-start - widthUnits));
+            .append(PixelSpacing.ofUnits(-start - widthUnits));
     }
 
     public static float width(String text) {
@@ -130,19 +129,5 @@ public final class MenuText {
             throw new IllegalArgumentException("Unsupported glyph U+" + Integer.toHexString(codePoint));
 
         return width;
-    }
-
-    public static Component space(int units) {
-        int magnitude = Math.abs(units);
-        if (magnitude >= (1 << 15))
-            throw new IllegalArgumentException("Spacing exceeds the font's supported range");
-
-        StringBuilder glyphs = new StringBuilder();
-        int base = units < 0 ? 0xe010 : 0xe000;
-        for (int bit = 0; magnitude != 0; ++bit, magnitude >>>= 1) {
-            if ((magnitude & 1) != 0)
-                glyphs.append((char) (base + bit));
-        }
-        return Component.text(glyphs.toString()).font(SPACING);
     }
 }

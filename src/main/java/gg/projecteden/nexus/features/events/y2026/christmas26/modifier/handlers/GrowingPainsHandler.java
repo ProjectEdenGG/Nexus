@@ -20,7 +20,7 @@ public class GrowingPainsHandler extends AttributeModifierListener {
 
 	private record State(Map<UUID, Integer> growth) { }
 
-	private static final int MAX_GROWTH = 80;
+	private static final int MAX_GROWTH = 300;
 	private static final int GROWTH_PER_MEAL = 25;
 	private final Map<UUID, Integer> growth = new HashMap<>();
 	private int taskId;

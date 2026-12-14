@@ -4,6 +4,7 @@ import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.features.events.y2026.christmas26.Christmas26;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.models.ModifierListener;
 import gg.projecteden.nexus.utils.Tasks;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -19,9 +20,10 @@ public class UnderSiegeHandler extends ModifierListener {
 
 	private record State(long remaining, List<UUID> zombies) { }
 
-	private static final long RAID_INTERVAL = TickTime.MINUTE.x(25);
+	private static final long RAID_INTERVAL = TickTime.MINUTE.x(15);
 	private static final long WARNING_TIME = TickTime.MINUTE.get();
 	private final List<UUID> zombies = new ArrayList<>();
+	@Setter
 	private long remaining = RAID_INTERVAL;
 	private int taskId;
 
@@ -69,7 +71,7 @@ public class UnderSiegeHandler extends ModifierListener {
 		var players = world.getPlayers().stream().filter(this::isParticipating).toList();
 		if (players.isEmpty()) return;
 
-		int waveSize = Math.min(30, Math.max(6, players.size() * 4));
+		int waveSize = Math.clamp(players.size() * 20L, 20, 100);
 		int spawned = 0;
 		for (int attempt = 0; attempt < waveSize * 5 && spawned < waveSize; ++attempt) {
 			Player player = players.get(attempt % players.size());
@@ -98,7 +100,7 @@ public class UnderSiegeHandler extends ModifierListener {
 		var origin = player.getLocation();
 		var world = player.getWorld();
 		double angle = random.nextDouble(2 * Math.PI);
-		double radius = random.nextDouble(8, 17);
+		double radius = random.nextDouble(15, 30);
 		int x = (int) Math.floor(origin.getX() + Math.cos(angle) * radius);
 		int z = (int) Math.floor(origin.getZ() + Math.sin(angle) * radius);
 		if (!world.isChunkLoaded(x >> 4, z >> 4)) return null;

@@ -12,12 +12,14 @@ import gg.projecteden.nexus.models.nerd.Nerd;
 import gg.projecteden.nexus.models.vanish.VanishUser;
 import gg.projecteden.nexus.models.vanish.VanishUser.Setting;
 import gg.projecteden.nexus.models.vanish.VanishUserService;
+import gg.projecteden.nexus.utils.ActionBarPill;
 import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
 import gg.projecteden.nexus.utils.PotionEffectBuilder;
 import gg.projecteden.nexus.utils.StringUtils;
 import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.parchment.OptionalPlayer;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.potion.PotionEffectType;
@@ -29,6 +31,8 @@ public class Vanish extends Feature {
 	public static final String PREFIX = StringUtils.getPrefix(Vanish.class);
 	private static final VanishUserService service = new VanishUserService();
 	private static final PotionEffectBuilder NIGHT_VISION = new PotionEffectBuilder(PotionEffectType.NIGHT_VISION).infinite();
+	private static final ActionBarPill PILL = new ActionBarPill(ActionBarPill.Side.RIGHT, "VANISHED",
+		TextColor.color(0x37B7B3), "You are vanished!");
 
 	@Override
 	public void onStart() {
@@ -41,7 +45,7 @@ public class Vanish extends Feature {
 				.map(Vanish::get)
 				.filter(VanishUser::isVanished)
 				.forEach(user -> {
-					ActionBarUtils.sendActionBar(user.getOnlinePlayer(), "&3You are vanished!");
+					PILL.show(user.getOnlinePlayer(), "vanish");
 
 					if (user.getSetting(Setting.NIGHT_VISION))
 						user.getOnlinePlayer().addPotionEffect(NIGHT_VISION.build());
@@ -70,6 +74,7 @@ public class Vanish extends Feature {
 		});
 
 		FlyCommand.on(player, Vanish.class);
+		PILL.show(player, "vanish");
 
 		refresh(player);
 
@@ -93,6 +98,7 @@ public class Vanish extends Feature {
 					player.removePotionEffect(PotionEffectType.NIGHT_VISION);
 		});
 
+		ActionBarUtils.clear(player, "vanish");
 		refresh(player);
 
 		return new VanishToggleEvent(player).callEvent();

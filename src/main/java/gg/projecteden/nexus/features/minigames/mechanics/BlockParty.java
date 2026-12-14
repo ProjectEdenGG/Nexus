@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.minigames.mechanics;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.math.transform.AffineTransform;
 import com.sk89q.worldedit.regions.CuboidRegion;
@@ -504,7 +505,7 @@ public class BlockParty extends TeamlessMechanic {
 		BlockPartyMatchData matchData = match.getMatchData();
 		match.getTasks().repeat(0, 1, () -> {
 			if (matchData.getActionBarMessage() != null)
-				match.getMinigamersAndSpectators().forEach(minigamer -> minigamer.getPlayer().sendActionBar(matchData.getActionBarMessage()));
+				match.getMinigamersAndSpectators().forEach(minigamer -> ActionBarUtils.sendActionBar(minigamer.getPlayer(), matchData.getActionBarMessage()));
 		});
 	}
 

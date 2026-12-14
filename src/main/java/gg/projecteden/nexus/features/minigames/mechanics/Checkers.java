@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.minigames.mechanics;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import com.destroystokyo.paper.ParticleBuilder;
 import com.sk89q.worldedit.math.BlockVector3;
 import gg.projecteden.nexus.features.minigames.Minigames;
@@ -224,16 +225,16 @@ public class Checkers extends TeamMechanic {
 
 		if (matchData.getMove() % 2 != 0) {
 			if (matchData.isValidMove())
-				matchData.getOwner().sendActionBar("§aYour turn");
+				ActionBarUtils.sendActionBar(matchData.getOwner(), "§aYour turn");
 			else
-				matchData.getOwner().sendActionBar("§c" + matchData.getActionBarMessage());
-			matchData.getOpponent().sendActionBar("§cOpponent's Turn");
+				ActionBarUtils.sendActionBar(matchData.getOwner(), "§c" + matchData.getActionBarMessage());
+			ActionBarUtils.sendActionBar(matchData.getOpponent(), "§cOpponent's Turn");
 		} else {
 			if (matchData.isValidMove())
-				matchData.getOpponent().sendActionBar("§aYour turn");
+				ActionBarUtils.sendActionBar(matchData.getOpponent(), "§aYour turn");
 			else
-				matchData.getOpponent().sendActionBar("§c" + matchData.getActionBarMessage());
-			matchData.getOwner().sendActionBar("§cOpponent's Turn");
+				ActionBarUtils.sendActionBar(matchData.getOpponent(), "§c" + matchData.getActionBarMessage());
+			ActionBarUtils.sendActionBar(matchData.getOwner(), "§cOpponent's Turn");
 		}
 	}
 

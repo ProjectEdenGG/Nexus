@@ -9,8 +9,11 @@ import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
 import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.worldgroup.IWorldGroup;
+import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import io.papermc.paper.event.player.PlayerDeepSleepEvent;
 import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.apache.commons.lang.math.NumberRange;
 import org.bukkit.Bukkit;
@@ -18,7 +21,10 @@ import org.bukkit.GameMode;
 import org.bukkit.GameRule;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerBedEnterEvent;
 import org.bukkit.event.player.PlayerBedLeaveEvent;
@@ -98,7 +104,7 @@ public class Sleep extends Feature implements Listener {
 	}
 
 	private static boolean shouldNotSeeActionBar(Player player) {
-		return DecorationStoreType.of(player) != null;
+		return DecorationStoreType.of(player) != null || !new WorldGroupSkipNightActionBarMessageEvent(WorldGroup.of(player)).callEvent();
 	}
 
 	private static boolean canSleep(Player player) {
@@ -108,6 +114,9 @@ public class Sleep extends Feature implements Listener {
 	private static void skipNight(World world) {
 		var worldGroup = TimeSyncedWorldGroup.of(world);
 		if (worldGroup == null)
+			return;
+
+		if (!new WorldGroupSkipNightEvent(WorldGroup.of(world)).callEvent())
 			return;
 
 		worldGroup.setState(State.SKIPPING);
@@ -267,6 +276,58 @@ public class Sleep extends Feature implements Listener {
 				return;
 
 			syncWorlds(worldGroup);
+		}
+	}
+
+	@RequiredArgsConstructor
+	public static class WorldGroupSkipNightEvent extends Event implements Cancellable {
+
+		@Getter
+		private static final HandlerList handlerList = new HandlerList();
+		@NonNull
+		@Getter
+		private WorldGroup worldGroup;
+		boolean cancelled;
+
+		@Override
+		public boolean isCancelled() {
+			return cancelled;
+		}
+
+		@Override
+		public void setCancelled(boolean cancel) {
+			cancelled = cancel;
+		}
+
+		@Override
+		public @NotNull HandlerList getHandlers() {
+			return handlerList;
+		}
+	}
+
+	@RequiredArgsConstructor
+	public static class WorldGroupSkipNightActionBarMessageEvent extends Event implements Cancellable {
+
+		@Getter
+		private static final HandlerList handlerList = new HandlerList();
+		@NonNull
+		@Getter
+		private WorldGroup worldGroup;
+		boolean cancelled;
+
+		@Override
+		public boolean isCancelled() {
+			return cancelled;
+		}
+
+		@Override
+		public void setCancelled(boolean cancel) {
+			cancelled = cancel;
+		}
+
+		@Override
+		public @NotNull HandlerList getHandlers() {
+			return handlerList;
 		}
 	}
 

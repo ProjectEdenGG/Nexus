@@ -11,17 +11,19 @@ import gg.projecteden.nexus.models.godmode.Godmode;
 import gg.projecteden.nexus.models.godmode.GodmodeService;
 import gg.projecteden.nexus.models.pvp.PVP;
 import gg.projecteden.nexus.models.pvp.PVPService;
+import gg.projecteden.nexus.utils.ActionBarPill;
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.nexus.utils.ItemUtils.PotionWrapper;
 import gg.projecteden.nexus.utils.LocationUtils;
 import gg.projecteden.nexus.utils.MaterialTag;
 import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
-import gg.projecteden.nexus.utils.StringUtils;
 import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import gg.projecteden.parchment.HasPlayer;
 import gg.projecteden.parchment.event.player.PlayerUseRespawnAnchorEvent;
 import io.papermc.paper.event.player.PlayerBedFailEnterEvent;
 import lombok.NoArgsConstructor;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -44,6 +46,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -61,15 +64,30 @@ public class PVPCommand extends CustomCommand implements Listener {
 	private final Map<UUID, Location> bedLocations = new HashMap<>();
 	public PVP pvp;
 
+	private static final ActionBarPill PILL = new ActionBarPill(ActionBarPill.Side.LEFT, "PVP: ON",
+		NamedTextColor.RED, "PVP is enabled");
+
 	static {
-		Tasks.repeatAsync(5, TickTime.SECOND.x(2), () -> {
+		Tasks.repeat(5, TickTime.SECOND.x(2), () -> {
 			PVPService service = new PVPService();
 			for (Player player : OnlinePlayers.where().worldGroup(WorldGroup.SURVIVAL).get()) {
 				PVP pvp = service.get(player);
 				if (pvp.isEnabled() && pvp.isShowActionBar())
-					player.sendActionBar(StringUtils.colorize("&cPVP is enabled"));
+					PILL.show(player, "pvp");
 			}
 		});
+	}
+
+	private static void refreshIndicator(Player player, PVP pvp) {
+		if (WorldGroup.of(player) == WorldGroup.SURVIVAL && pvp.isEnabled() && pvp.isShowActionBar())
+			PILL.show(player, "pvp");
+		else
+			ActionBarUtils.clear(player, "pvp");
+	}
+
+	@EventHandler
+	public void onChangeWorld(PlayerChangedWorldEvent event) {
+		refreshIndicator(event.getPlayer(), service.get(event.getPlayer()));
 	}
 
 	public PVPCommand(CommandEvent event) {
@@ -86,6 +104,7 @@ public class PVPCommand extends CustomCommand implements Listener {
 
 		pvp.setEnabled(state);
 		service.save(pvp);
+		refreshIndicator(player(), pvp);
 		send(PREFIX + (state ? "&aEnabled" : "&cDisabled"));
 	}
 
@@ -97,6 +116,7 @@ public class PVPCommand extends CustomCommand implements Listener {
 
 		pvp.setShowActionBar(state);
 		service.save(pvp);
+		refreshIndicator(player(), pvp);
 		send(PREFIX + "Action bar " + (state ? "&aenabled" : "&cdisabled"));
 	}
 

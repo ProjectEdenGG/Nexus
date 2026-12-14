@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26.modifier.handlers;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.features.events.y2026.christmas26.Christmas26;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.models.AttributeModifierListener;
@@ -94,7 +95,7 @@ public class HotPotatoHandler extends AttributeModifierListener {
 			if (current != null) {
 				clearPenalty(current);
 				if (isParticipating(current))
-					current.sendActionBar(new JsonBuilder("&7Hot Potato is paused until three players are in the event."));
+					ActionBarUtils.sendActionBar(current, new JsonBuilder("&7Hot Potato is paused until three players are in the event."));
 			}
 			return;
 		}
@@ -113,7 +114,8 @@ public class HotPotatoHandler extends AttributeModifierListener {
 		applyPenalty(current);
 
 		String timer = "%d:%02d".formatted(remaining / 60, remaining % 60);
-		current.sendActionBar(new JsonBuilder(remaining > 0 ? "&6Hot Potato &e" + timer : "&cHot Potato is draining your hearts!"));
+		if (isParticipating(current))
+			ActionBarUtils.sendActionBar(current, new JsonBuilder(remaining > 0 ? "&6Hot Potato &e" + timer : "&cHot Potato is draining your hearts!"));
 	}
 
 	private List<? extends Player> participants() {

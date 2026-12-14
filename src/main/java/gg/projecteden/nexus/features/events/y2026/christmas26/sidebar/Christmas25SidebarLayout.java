@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26.sidebar;
 
+import gg.projecteden.nexus.features.events.y2026.christmas26.Christmas26Stage;
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.Christmas26Challenge;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
 import gg.projecteden.nexus.models.christmas26.Christmas26User.ChallengeProgress;
@@ -36,21 +37,30 @@ public class Christmas25SidebarLayout extends SidebarLayout {
 		stage.setLine(0, " ");
 
 		int line = 1;
-		int longestWidth = getLineWidth(title);
 		Christmas26User user = SERVICE.get0();
-		for (ChallengeProgress challenge : user.getActiveChallenges()) {
-			if (challenge == null) continue;
-			String challengeTitle = "&f⭐ &c&l" + challenge.getChallenge().getTitle();
-			stage.setLine(line++, challengeTitle);
-			longestWidth = Math.max(longestWidth, getLineWidth(challengeTitle));
-			int collected = challenge.getGatheredAmount();
-			int target = challenge.getChallenge().getTotalAmount();
+		int longestWidth = getLineWidth(title);
 
-			String progress = StringUtils.ProgressBar.builder().length(15).summaryStyle(SummaryStyle.PERCENT).goal(target).progress(collected).build() +
-				" &7%s/%s".formatted(collected, target);
-			stage.setLine(line++, progress);
-			longestWidth = Math.max(longestWidth, getLineWidth(progress));
+		if (shouldShowChallenges(player)) {
+			for (ChallengeProgress challenge : user.getActiveChallenges()) {
+				if (challenge == null) continue;
+				String challengeTitle = "&f⭐ &c&l" + challenge.getChallenge().getTitle();
+				stage.setLine(line++, challengeTitle);
+				longestWidth = Math.max(longestWidth, getLineWidth(challengeTitle));
+				int collected = challenge.getGatheredAmount();
+				int target = challenge.getChallenge().getTotalAmount();
 
+				String progress = StringUtils.ProgressBar.builder().length(15).summaryStyle(SummaryStyle.PERCENT).goal(target).progress(collected).build() +
+					" &7%s/%s".formatted(collected, target);
+				stage.setLine(line++, progress);
+				longestWidth = Math.max(longestWidth, getLineWidth(progress));
+
+				stage.setLine(line++, " ");
+			}
+		}
+		else if (user.getStage().getHasSeenCutscene() != null) {
+			stage.setLine(line++, "&fSomething is happening");
+			stage.setLine(line++, "&fnear the tree. Enter");
+			stage.setLine(line++, "&fthe circle to find out!");
 			stage.setLine(line++, " ");
 		}
 
@@ -79,6 +89,11 @@ public class Christmas25SidebarLayout extends SidebarLayout {
 			width += (bold ? font.getBoldLength() : font.getLength()) + 1;
 		}
 		return width;
+	}
+
+	private boolean shouldShowChallenges(Player player) {
+		Christmas26User zero = SERVICE.get0();
+		return zero.getStage().getHasSeenCutscene() != null && zero.getStage().getHasSeenCutscene().test(player);
 	}
 
 	@Override

@@ -77,6 +77,8 @@ public class LastLightHandler extends ModifierListener {
 			return;
 		}
 
+		if (location == null) return;
+
 		for (Player player : location.getWorld().getPlayers())
 			if (isParticipating(player) && player.getLocation().distanceSquared(location) <= 4) {
 				claim(player);
@@ -118,6 +120,7 @@ public class LastLightHandler extends ModifierListener {
 
 	private void spawnBeacon(Location position) {
 		location = position;
+		position.getChunk().load();
 		beacon = position.getWorld().spawn(position.getBlock().getLocation(), BlockDisplay.class, display -> {
 			display.setBlock(Material.BEACON.createBlockData());
 			display.setBrightness(new Brightness(15, 15));

@@ -1,8 +1,11 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26;
 
+import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.features.events.y2026.christmas26.challenges.Christmas26Challenge;
+import gg.projecteden.nexus.features.events.y2026.christmas26.cutscenes.SantasLetterCutscene;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.Christmas26Modifier;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.ModifierAnnouncement;
+import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.handlers.UnderSiegeHandler;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.models.WarningStage;
 import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.DecorReward;
 import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.WarpStoneReward;
@@ -14,6 +17,7 @@ import gg.projecteden.nexus.framework.commands.models.annotations.Permission.Gro
 import gg.projecteden.nexus.framework.commands.models.annotations.Switch;
 import gg.projecteden.nexus.framework.commands.models.events.CommandEvent;
 import gg.projecteden.nexus.models.christmas26.Christmas26User;
+import gg.projecteden.nexus.models.christmas26.Christmas26User.ChallengeProgress;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
 import gg.projecteden.nexus.utils.JsonBuilder;
 import gg.projecteden.nexus.utils.PlayerUtils.Dev;
@@ -139,7 +143,7 @@ public class ChristmasChaosCommand extends CustomCommand {
 			new ModifierAnnouncement(modifier, null);
 	}
 
-	@Path("modifier delay <modifier>")
+	@Path("modifiers delay <modifier>")
 	@Permission(Group.ADMIN)
 	void modifierDelay(Christmas26Modifier modifier) {
 		SERVICE.edit0(user -> user.getModifierLastRollDays().put(modifier, LocalDate.now(ZoneId.of("America/New_York")).toEpochDay()));
@@ -154,10 +158,82 @@ public class ChristmasChaosCommand extends CustomCommand {
 		SERVICE.get0().getActiveModifiers().forEach(mod -> send(" &3- &e" + mod.getTitle()));
 	}
 
+	@Path("modifiers under_siege trigger")
+	@Permission(Group.ADMIN)
+	void modifiersTriggerUnderSiege() {
+		if (SERVICE.get0().getActiveModifiers().contains(Christmas26Modifier.UNDER_SIEGE))
+			((UnderSiegeHandler) Christmas26Modifier.UNDER_SIEGE.getListener()).setRemaining(TickTime.MINUTE.get() + 2);
+	}
+
 	@Path("modifiers announcementTest <modifier>")
 	@Permission(Group.ADMIN)
 	void modifiersAnnouncementTest(Christmas26Modifier modifier) {
 		new ModifierAnnouncement(modifier, p -> p.getUniqueId().equals(uuid()));
+	}
+
+	@Path("cutscene santas_letter")
+	@Permission(Group.SENIOR_STAFF)
+	void cutsceneSantasLetter() {
+		SantasLetterCutscene.play(player());
+	}
+
+	@Path("unpause")
+	@Permission(Group.ADMIN)
+	void unpause() {
+		SERVICE.edit0(user -> {
+			user.setPaused(true);
+			user.getActiveChallenges()[1] = new ChallengeProgress(Christmas26Challenge.COOKIES);
+			user.getActiveChallenges()[2] = new ChallengeProgress(Christmas26Challenge.MILK);
+			user.getActiveChallenges()[3] = new ChallengeProgress(Christmas26Challenge.BERRIES);
+			user.getActiveChallenges()[4] = new ChallengeProgress(Christmas26Challenge.SHULKER_SHELLS);
+		});
+	}
+
+	@Path("pause")
+	@Permission(Group.ADMIN)
+	void pause() {
+		SERVICE.edit0(user -> user.setPaused(true));
+	}
+
+	@Path("setStage <stage>")
+	@Permission(Group.ADMIN)
+	void setStage(Christmas26Stage stage) {
+		SERVICE.edit0(user -> user.setStage(stage));
+	}
+
+	@Path("updateHolograms")
+	@Permission(Group.ADMIN)
+	void updateHolograms() {
+		Christmas26.get().updateHolograms();
+	}
+
+	@Path("reset cutscenes <player>")
+	@Permission(Group.ADMIN)
+	void resetCutscenes(Player player) {
+		SERVICE.edit(player, user -> {
+			user.setSeenSantasLetterCutscene(false);
+		});
+		Tasks.wait(5, () -> Christmas26.get().updateHolograms());
+	}
+
+	@Path("chaosWarning <stage> [selfOnly]")
+	@Permission(Group.ADMIN)
+	void chaosWarning(WarningStage stage, @Switch boolean selfOnly) {
+		if (selfOnly) {
+			JsonBuilder json = new JsonBuilder().line().next("&7&o" + stage.getMessage()).line();
+			json.send(player());
+			stage.playSound(player());
+		}
+		else
+			stage.announce();
+	}
+
+	@Path("fixImmunity")
+	@Permission(Group.ADMIN)
+	void fixImmunity() {
+		SERVICE.getAll().forEach(u -> {
+			SERVICE.edit(u, u2 -> u2.setModifierImmune(false));
+		});
 	}
 
 }

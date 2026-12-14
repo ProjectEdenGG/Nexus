@@ -4,6 +4,7 @@ import gg.projecteden.nexus.features.events.y2026.christmas26.Christmas26;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.models.WarningStage;
 import gg.projecteden.nexus.models.christmas26.Christmas26UserService;
 import gg.projecteden.nexus.utils.JsonBuilder;
+import gg.projecteden.nexus.utils.RandomUtils;
 import gg.projecteden.nexus.utils.Tasks;
 import it.sauronsoftware.cron4j.Scheduler;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,7 @@ public class ModifierRotation {
 
 	private static final Christmas26UserService SERVICE = new Christmas26UserService();
 	private static final ZoneId ZONE = ZoneId.of("America/New_York");
-	private static final int REPEAT_COOLDOWN_DAYS = 7;
+	private static final int REPEAT_COOLDOWN_DAYS = 3;
 
 	private Scheduler scheduler;
 
@@ -32,11 +33,11 @@ public class ModifierRotation {
 
 		scheduler = new Scheduler();
 		scheduler.setTimeZone(TimeZone.getTimeZone(ZONE));
-		schedule("15 17 * * *", () -> warn(WarningStage.FAR));
-		schedule("20 17 * * *", () -> warn(WarningStage.NORMAL));
-		schedule("25 17 * * *", () -> warn(WarningStage.CLOSE));
-		schedule("30 17 * * *", this::enableRandomModifiers);
-		schedule("30 5 * * *", this::disableModifiers);
+		schedule("45 11,23 * * *", () -> warn(WarningStage.FAR));
+		schedule("50 11,23 * * *", () -> warn(WarningStage.NORMAL));
+		schedule("55 11,23 * * *", () -> warn(WarningStage.CLOSE));
+		schedule("0 0,12 * * *", this::enableRandomModifiers);
+		schedule("0 11,23 * * *", this::disableModifiers);
 		scheduler.start();
 	}
 
@@ -77,7 +78,7 @@ public class ModifierRotation {
 
 		var random = ThreadLocalRandom.current();
 		Collections.shuffle(candidates, random);
-		int count = candidates.size() >= 2 && random.nextInt(10) == 0 ? 2 : 1;
+		int count = candidates.size() >= 2 && RandomUtils.chanceOf(60) ? 2 : 1;
 		var selected = candidates.subList(0, count);
 		SERVICE.edit(user, data -> {
 			data.getActiveModifiers().addAll(selected);

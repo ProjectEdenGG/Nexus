@@ -8,13 +8,21 @@ import gg.projecteden.nexus.framework.commands.models.annotations.Permission;
 import gg.projecteden.nexus.framework.commands.models.annotations.Permission.Group;
 import gg.projecteden.nexus.framework.commands.models.events.CommandEvent;
 import gg.projecteden.nexus.models.nerd.Nerd.StaffMember;
+import gg.projecteden.nexus.utils.ActionBarPill;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 
 import java.util.Set;
 
 @Permission(Group.ADMIN)
 public class OpCommand extends CustomCommand {
+
+	static {
+		new ActionBarPill(ActionBarPill.Side.RIGHT, "OP", NamedTextColor.GRAY, "You are OP", -5)
+			.watch("op", Player::isOp);
+	}
 
 	public OpCommand(CommandEvent event) {
 		super(event);

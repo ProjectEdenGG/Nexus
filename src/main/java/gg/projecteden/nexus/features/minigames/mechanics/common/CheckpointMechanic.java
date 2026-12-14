@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.minigames.mechanics.common;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.nexus.features.minigames.Minigames;
 import gg.projecteden.nexus.features.minigames.models.Arena;
 import gg.projecteden.nexus.features.minigames.models.MatchStatistics;
@@ -129,7 +130,7 @@ public abstract class CheckpointMechanic extends SingleplayerMechanic {
 
 	private boolean canTeleport(Minigamer minigamer) {
 		if (!minigamer.getOnlinePlayer().isOnGround()) {
-			minigamer.sendActionBar(new JsonBuilder("You must be on the ground to use this item.", NamedTextColor.RED));
+			ActionBarUtils.sendActionBar(minigamer.getPlayer(), new JsonBuilder("You must be on the ground to use this item.", NamedTextColor.RED));
 			return false;
 		}
 		return true;

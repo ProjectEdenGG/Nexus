@@ -12,6 +12,8 @@ import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
@@ -44,7 +46,10 @@ public abstract class ModifierListener implements Listener {
 		String key = Christmas26Modifier.of(this).name();
 		Integer delay = nextTick == null ? null : Math.max(1, nextTick - Bukkit.getCurrentTick());
 		StoredState stored = new StoredState(delay, GSON.toJsonTree(state));
-		SERVICE.edit0(user -> user.getModifierStates().put(key, GSON.toJson(stored)));
+		var user = SERVICE.get0();
+		user.getModifierStates().put(key, GSON.toJson(stored));
+		// Plugin shutdown can cancel queued writes before they reach MongoDB.
+		SERVICE.saveSync(user);
 	}
 
 	protected int repeat(TickTime delay, TickTime interval, Runnable task) {
@@ -70,7 +75,10 @@ public abstract class ModifierListener implements Listener {
 	}
 
 	protected boolean isParticipating(Player player) {
-		return !player.isDead() && WorldGroup.of(player) == WorldGroup.CHRISTMAS_26 && player.getGameMode() == GameMode.SURVIVAL;
+		return !player.isDead() &&
+			WorldGroup.of(player) == WorldGroup.CHRISTMAS_26 &&
+			player.getGameMode() == GameMode.SURVIVAL &&
+			!SERVICE.get(player).isModifierImmune();
 	}
 
 	protected boolean appliesTo(Player player) {
@@ -89,6 +97,14 @@ public abstract class ModifierListener implements Listener {
 		if (Christmas26Modifier.MARKED_FOR_DEATH.getListener() instanceof MarkedForDeathHandler marked)
 			marked.recordHealthLoss(player, health - next);
 		player.setHealth(next);
+		player.playHurtAnimation(0f);
+		player.getWorld().playSound(
+			player.getLocation(),
+			Sound.ENTITY_PLAYER_HURT,
+			SoundCategory.PLAYERS,
+			1f,
+			1f
+		);
 	}
 
 }

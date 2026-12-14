@@ -1,6 +1,7 @@
 package gg.projecteden.nexus.utils;
 
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
+import gg.projecteden.nexus.features.actionbar.ActionBars;
 import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
 import gg.projecteden.parchment.HasPlayer;
 import lombok.AllArgsConstructor;
@@ -8,20 +9,30 @@ import lombok.Data;
 import net.kyori.adventure.text.ComponentLike;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.List;
 
 public class ActionBarUtils {
 
-	private static final Map<UUID, Set<Integer>> playerTaskIds = new HashMap<>();
+	// Higher priorities win. CONSTANT widgets must return the cursor to center.
+	public enum Priority { LOW, NORMAL, HIGH, CONSTANT }
 
-	// Main
-
-	private static void sendActionBarForReal(final HasPlayer player, final String message) {
-		player.getPlayer().sendActionBar(StringUtils.colorize(message));
+	public static void sendActionBar(HasPlayer player, String text, Priority priority) {
+		sendActionBar(player, new JsonBuilder(text), priority);
 	}
 
-	private static void sendActionBarForReal(final HasPlayer player, final ComponentLike component) {
-		player.getPlayer().sendActionBar(component);
+	public static void sendActionBar(HasPlayer player, ComponentLike text, Priority priority) {
+		sendActionBar(player, priority.name(), text, priority, -1, true, -1);
+	}
+
+	/** Replaces this source only. Use a negative width for ordinary text, or supply the exact font advance. */
+	public static void sendActionBar(HasPlayer player, String key, ComponentLike text, Priority priority, long duration, boolean fade, int width) {
+		if (player != null)
+			ActionBars.show(player.getPlayer(), key, priority, text.asComponent(), duration, fade, width);
+	}
+
+	public static void clear(HasPlayer player, String key) {
+		if (player != null)
+			ActionBars.show(player.getPlayer(), key, Priority.NORMAL, null, 0, false, 0);
 	}
 
 	// One player
@@ -67,22 +78,7 @@ public class ActionBarUtils {
 	}
 
 	public static void sendActionBar(final HasPlayer player, final ComponentLike component, long duration, boolean fade) {
-		if (player == null)
-			return;
-
-		Set<Integer> taskIds = playerTaskIds.getOrDefault(player.getPlayer().getUniqueId(), new HashSet<>());
-		Tasks.cancel(taskIds);
-		taskIds.clear();
-
-		sendActionBarForReal(player, component);
-
-		if (!fade && duration >= 0)
-			taskIds.add(Tasks.wait(duration + 1, () -> sendActionBarForReal(player, " "))); // needs to be a space
-
-		while (duration > 40)
-			taskIds.add(Tasks.wait(duration -= 40, () -> sendActionBarForReal(player, component)));
-
-		playerTaskIds.put(player.getPlayer().getUniqueId(), taskIds);
+		sendActionBar(player, Priority.NORMAL.name(), component, Priority.NORMAL, duration, fade, -1);
 	}
 
 	// List of players

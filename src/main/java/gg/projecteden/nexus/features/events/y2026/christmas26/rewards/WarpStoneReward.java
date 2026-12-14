@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26.rewards;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.features.events.y2026.christmas26.Christmas26;
 import gg.projecteden.nexus.features.events.y2026.christmas26.rewards.models.RewardListener;
@@ -200,7 +201,7 @@ public class WarpStoneReward extends RewardListener {
 		if (minutes == 60)
 			minutes = 1;
 
-		event.getPlayer().sendActionBar(new JsonBuilder("&cThe warp stone is still on cooldown (" + minutes + " " + unit + ")").build());
+		ActionBarUtils.sendActionBar(event.getPlayer(), new JsonBuilder("&cThe warp stone is still on cooldown (" + minutes + " " + unit + ")").build());
 	}
 
 	@EventHandler

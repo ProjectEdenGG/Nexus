@@ -3,6 +3,7 @@ package gg.projecteden.nexus.features.resourcepack.models;
 import gg.projecteden.api.common.utils.Env;
 import gg.projecteden.nexus.Nexus;
 import gg.projecteden.nexus.features.commands.staff.admin.BashCommand;
+import gg.projecteden.nexus.features.dialogue.DialogueFontGenerator;
 import gg.projecteden.nexus.features.resourcepack.ResourcePack;
 import gg.projecteden.nexus.features.survival.MobNets;
 import gg.projecteden.nexus.features.titan.ClientMessage;
@@ -125,9 +126,10 @@ public class Saturn {
 			throw new InvalidInputException("No Saturn updates found");
 	}
 
-	private static void generate() {
+	private static void generate() throws IOException {
 		write(PlayerPlushieConfig.generate());
 		write(MobNets.generate());
+		DialogueFontGenerator.generate(PATH);
 	}
 
 	private static void commitAndPush() {

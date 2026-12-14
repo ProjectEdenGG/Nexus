@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.minigames.mechanics;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import com.sk89q.worldedit.math.BlockVector3;
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.features.menus.api.ClickableItem;
@@ -237,8 +238,8 @@ public class Chess extends TeamMechanic {
 	public void sendActionBars(Match match) {
 		ChessMatchData matchData = match.getMatchData();
 
-		matchData.getWhiteTeam().sendActionBar(matchData.getMove() % 2 != 0 ? "§aYour turn" : "§cOpponent's Turn");
-		matchData.getBlackTeam().sendActionBar(matchData.getMove() % 2 != 0 ? "§cOpponent's Turn" : "§aYour turn");
+		ActionBarUtils.sendActionBar(matchData.getWhiteTeam(), matchData.getMove() % 2 != 0 ? "§aYour turn" : "§cOpponent's Turn");
+		ActionBarUtils.sendActionBar(matchData.getBlackTeam(), matchData.getMove() % 2 != 0 ? "§cOpponent's Turn" : "§aYour turn");
 	}
 
 	public static boolean isCheckmate(Team team, ChessPiece[][] board, Match match) {

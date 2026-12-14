@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.crates.gemcrafter;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.nexus.features.customenchants.models.CustomEnchant;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.framework.commands.models.CustomCommand;
@@ -166,7 +167,7 @@ public class GemCommand extends CustomCommand implements Listener {
 					.next(displayName)
 					.next(" &a to your " + StringUtils.camelCase(tool.getType()));
 
-		player.sendActionBar(message);
+		ActionBarUtils.sendActionBar(player, message);
 		player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 1f);
 	}
 

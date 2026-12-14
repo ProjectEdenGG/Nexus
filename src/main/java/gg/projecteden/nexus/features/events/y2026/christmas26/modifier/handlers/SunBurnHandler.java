@@ -1,5 +1,6 @@
 package gg.projecteden.nexus.features.events.y2026.christmas26.modifier.handlers;
 
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.features.events.y2026.christmas26.Christmas26;
 import gg.projecteden.nexus.features.events.y2026.christmas26.modifier.models.ModifierListener;
@@ -66,7 +67,7 @@ public class SunBurnHandler extends ModifierListener {
 				1f
 			);
 		}
-		player.sendActionBar(new JsonBuilder("&cYou are burning from sunlight!"));
+		ActionBarUtils.sendActionBar(player, new JsonBuilder("&cYou are burning from sunlight!"));
 	}
 
 	private void light(Player player) {

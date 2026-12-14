@@ -13,11 +13,15 @@ import gg.projecteden.nexus.framework.exceptions.postconfigured.InvalidInputExce
 import gg.projecteden.nexus.models.godmode.Godmode;
 import gg.projecteden.nexus.models.godmode.GodmodeService;
 import gg.projecteden.nexus.models.nerd.Nerd;
+import gg.projecteden.nexus.utils.ActionBarPill;
+import gg.projecteden.nexus.utils.ActionBarUtils;
 import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
 import gg.projecteden.nexus.utils.Tasks;
 import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.EntityType;
@@ -27,9 +31,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Aliases("god")
@@ -37,31 +44,46 @@ import java.util.UUID;
 @NoArgsConstructor
 @Permission(Group.STAFF)
 public class GodmodeCommand extends CustomCommand implements Listener {
+	private static final ActionBarPill PILL = new ActionBarPill(ActionBarPill.Side.LEFT, "GOD",
+		NamedTextColor.GOLD, "God mode enabled", -10);
+
 	private final GodmodeService service = new GodmodeService();
 
 	public GodmodeCommand(@NonNull CommandEvent event) {
 		super(event);
 	}
 
-	static {
-		final Map<UUID, Boolean> lastKnown = new HashMap<>();
+	private static final Map<UUID, Boolean> lastKnown = new HashMap<>();
+	private static final Set<UUID> showing = new HashSet<>();
 
+	@EventHandler
+	public void onQuit(PlayerQuitEvent event) {
+		lastKnown.remove(event.getPlayer().getUniqueId());
+		showing.remove(event.getPlayer().getUniqueId());
+	}
+
+	static {
 		Tasks.repeat(0, 1, () -> {
 			for (Player player : OnlinePlayers.getAll()) {
 				final Godmode godmode = Godmode.of(player);
 
-				if (!lastKnown.containsKey(player.getUniqueId())) {
-					if (godmode.isActive())
+				boolean active = godmode.isActive();
+				boolean previous = lastKnown.getOrDefault(player.getUniqueId(), false);
+				if (active != previous) {
+					if (active)
 						new GodmodeActivatedEvent(godmode).callEvent();
-				} else {
-					if (godmode.isActive() != lastKnown.get(player.getUniqueId()))
-						if (godmode.isActive())
-							new GodmodeActivatedEvent(godmode).callEvent();
-						else
-							new GodmodeDeactivatedEvent(godmode).callEvent();
+					else
+						new GodmodeDeactivatedEvent(godmode).callEvent();
+					active = godmode.isActive();
 				}
+				lastKnown.put(player.getUniqueId(), active);
 
-				lastKnown.put(player.getUniqueId(), godmode.isActive());
+				// Temporary login, respawn and vanish protection alone aren't /god.
+				if (active && godmode.isEnabled()) {
+					if (showing.add(player.getUniqueId()) || Bukkit.getCurrentTick() % 40 == 0)
+						PILL.show(player, "god");
+				} else if (showing.remove(player.getUniqueId()))
+					ActionBarUtils.clear(player, "god");
 			}
 		});
 	}
