@@ -6,6 +6,7 @@ import gg.projecteden.nexus.utils.PlayerUtils.OnlinePlayers;
 import gg.projecteden.parchment.HasPlayer;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import org.bukkit.entity.Player;
 
@@ -47,6 +48,10 @@ public class ActionBarUtils {
 
 	public static void sendActionBar(final HasPlayer player, final ComponentLike component) {
 		sendActionBar(player, component, -1);
+	}
+
+	public static void sendActionBar(final Player player, Component component) {
+		sendActionBar(player, new JsonBuilder(component), -1);
 	}
 
 	public static void sendActionBar(final HasPlayer player, final String message, TickTime duration) {

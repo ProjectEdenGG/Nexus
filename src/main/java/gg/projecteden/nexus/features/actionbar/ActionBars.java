@@ -86,6 +86,13 @@ public final class ActionBars extends Feature implements Listener {
 
 	record Entry(Priority priority, Component text, long expires, boolean fade, int width, ActionBarPill pill) {}
 
+	/** Draw one text row around the current cursor and return to it, even for odd widths. */
+	public static Component centeredLine(Component text) {
+		int width = TextWidth.measure(text);
+		int left = width / 2;
+		return Component.empty().append(PixelSpacing.of(-left)).append(text).append(PixelSpacing.of(left - width));
+	}
+
 	// Saturn's dialogue atlas supplies the same glyph advances as ordinary chat text.
 	static final class TextWidth implements FlattenerListener {
 		private final DialogueText font = DialogueRegistry.getCurrent().getText();

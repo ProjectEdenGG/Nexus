@@ -3,10 +3,14 @@ package gg.projecteden.nexus.features.mcmmo;
 import com.gmail.nossr50.datatypes.skills.PrimarySkillType;
 import com.gmail.nossr50.events.experience.McMMOPlayerLevelUpEvent;
 import com.gmail.nossr50.events.experience.McMMOPlayerXpGainEvent;
+import com.gmail.nossr50.events.skills.McMMOPlayerNotificationEvent;
 import com.gmail.nossr50.events.skills.repair.McMMOPlayerRepairCheckEvent;
 import com.gmail.nossr50.events.skills.salvage.McMMOPlayerSalvageCheckEvent;
 import com.gmail.nossr50.events.skills.unarmed.McMMOPlayerDisarmEvent;
+import com.gmail.nossr50.mcmmo.kyori.adventure.text.Component;
+import com.gmail.nossr50.mcmmo.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import com.gmail.nossr50.util.player.UserManager;
+import com.gmail.nossr50.util.text.McMMOMessageType;
 import de.tr7zw.nbtapi.NBTItem;
 import gg.projecteden.api.common.utils.TimeUtils.TickTime;
 import gg.projecteden.nexus.Nexus;
@@ -15,11 +19,15 @@ import gg.projecteden.nexus.features.afk.AFKCommand;
 import gg.projecteden.nexus.features.chat.Koda;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.models.nickname.Nickname;
+import gg.projecteden.nexus.utils.ActionBarUtils;
+import gg.projecteden.nexus.utils.JsonBuilder;
 import gg.projecteden.nexus.utils.Nullables;
 import gg.projecteden.nexus.utils.PlayerUtils;
 import gg.projecteden.nexus.utils.StringUtils;
 import gg.projecteden.nexus.utils.WorldGuardUtils;
 import gg.projecteden.nexus.utils.worldgroup.WorldGroup;
+import gg.projecteden.parchment.HasPlayer;
+import net.md_5.bungee.api.ChatMessageType;
 import org.bukkit.Material;
 import org.bukkit.World.Environment;
 import org.bukkit.entity.Player;
@@ -126,6 +134,23 @@ public class McMMOListener implements Listener {
 		event.setKeepLevel(true);
 		event.setDroppedExp(0);
 		totem.subtract();
+	}
+
+	@EventHandler
+	public void onMessage(McMMOPlayerNotificationEvent event) {
+		if (event.getChatMessageType() != McMMOMessageType.ACTION_BAR) return;
+		event.setCancelled(true);
+		ActionBarUtils.sendActionBar((HasPlayer) event.getPlayer(), toNormalComponent(event.getNotificationTextComponent()));
+	}
+
+	public net.kyori.adventure.text.Component toNormalComponent(Component mcmmoComponent) {
+		if (mcmmoComponent == null)
+			return net.kyori.adventure.text.Component.empty();
+
+		// Serialize using mcMMO's shaded serializer
+		String json = GsonComponentSerializer.gson().serialize(mcmmoComponent);
+		// Deserialize using Paper's standard Adventure serializer
+		return net.kyori.adventure.text.serializer.gson.GsonComponentSerializer.gson().deserialize(json);
 	}
 
 }

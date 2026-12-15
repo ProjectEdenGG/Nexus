@@ -1,7 +1,9 @@
 package gg.projecteden.nexus.features.survival.avontyre.weeklywakka;
 
 import gg.projecteden.api.common.utils.TimeUtils;
+import gg.projecteden.nexus.features.actionbar.ActionBars;
 import gg.projecteden.nexus.features.itemtags.Rarity;
+import gg.projecteden.nexus.features.resourcepack.ResourcePack;
 import gg.projecteden.nexus.features.resourcepack.models.ItemModelType;
 import gg.projecteden.nexus.features.resourcepack.models.font.CustomFont;
 import gg.projecteden.nexus.features.socialmedia.SocialMedia;
@@ -166,11 +168,11 @@ public class WeeklyWakkaUtils {
 
 	@AllArgsConstructor
 	public enum RadiusTier {
-		FAR(200, TimeUtils.TickTime.SECOND.x(3), 0.5, "&cWakka is too far away...", "&8■■■■", 34, 18),
-		SEARCHING(150, TimeUtils.TickTime.SECOND.x(2), 0.7, "Wakka is somewhere...", "&a■&8■■■", 27, 18),
-		AROUND(50, TimeUtils.TickTime.SECOND.x(1), 0.9, "Wakka is around...", "&a■■&8■■", 26, 15),
-		NEAR(7, TimeUtils.TickTime.TICK.x(10), 1.2, "Wakka is near...", "&a■■■&8■", 23, 14),
-		CLOSE(-1, TimeUtils.TickTime.TICK.x(5), 1.6, "Wakka is close!", "&a■■■■", 22, 14),
+		FAR(200, TimeUtils.TickTime.SECOND.x(3), 0.5, "&cWakka is too far away...", "&8■■■■"),
+		SEARCHING(150, TimeUtils.TickTime.SECOND.x(2), 0.7, "Wakka is somewhere...", "&a■&8■■■"),
+		AROUND(50, TimeUtils.TickTime.SECOND.x(1), 0.9, "Wakka is around...", "&a■■&8■■"),
+		NEAR(7, TimeUtils.TickTime.TICK.x(10), 1.2, "Wakka is near...", "&a■■■&8■"),
+		CLOSE(-1, TimeUtils.TickTime.TICK.x(5), 1.6, "Wakka is close!", "&a■■■■"),
 		;
 
 		final int minRadius;
@@ -178,8 +180,6 @@ public class WeeklyWakkaUtils {
 		final double pitch;
 		final String message;
 		final String bars;
-		final int firstRepeat;
-		final int secondRepeat;
 
 		private String getMessageAnimation(WeeklyWakkaFeature.WeeklyWakkaData data) {
 			String result = "o O o";
@@ -197,13 +197,16 @@ public class WeeklyWakkaUtils {
 			return result;
 		}
 
-		private JsonBuilder getMessage(WeeklyWakkaFeature.WeeklyWakkaData data) {
-			return new JsonBuilder("租".repeat(this.firstRepeat) + "&e&l" + getMessageAnimation(data)).group()
-					.next("ꈆ".repeat(this.secondRepeat) + "&3" + this.message + " &7&l[" + this.bars + "&7&l]").style(CustomFont.ACTION_BAR_LINE_1.getStyle()).group();
-		}
-
 		void ping(Player player, WeeklyWakkaFeature.WeeklyWakkaData data) {
-			ActionBarUtils.sendActionBar(player, getMessage(data), TimeUtils.TickTime.SECOND.x(3));
+			var animation = new JsonBuilder("&e&l" + getMessageAnimation(data)).build();
+			var status = new JsonBuilder("&3" + message + " &7&l[" + bars + "&7&l]").build();
+			long duration = TimeUtils.TickTime.SECOND.x(3);
+			if (ResourcePack.isEnabledFor(player)) {
+				var frame = ActionBars.centeredLine(animation)
+					.append(ActionBars.centeredLine(status.font(CustomFont.ACTION_BAR_LINE_1.getFont())));
+				ActionBarUtils.sendActionBar(player, "weekly-wakka", frame, ActionBarUtils.Priority.NORMAL, duration, true, 0);
+			} else
+				ActionBarUtils.sendActionBar(player, "weekly-wakka", status, ActionBarUtils.Priority.NORMAL, duration, true, -1);
 
 			SoundBuilder pingSound = new SoundBuilder(Sound.ENTITY_ITEM_PICKUP).volume(0.3).pitch(this.pitch);
 			if (Vanish.isVanished(player))
