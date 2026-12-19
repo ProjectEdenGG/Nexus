@@ -43,7 +43,7 @@ public class EconomyCommand extends CustomCommand {
 		// TODO Jobs
 		send(json("&3[+] &eKilling mobs").url(WikiType.SERVER.getBasePath() + "Economy#Mobs").hover("&3Click to open the wiki section on mobs"));
 		send("&3[+] &eWorking for other players");
-		send(json("&3[+] &eVoting").command("/vote"));
+		send(json("&3[+] &eVoting").command("/vote").hover("&3Click for information about voting"));
 		send(json("&3[+] &eWinning Events").hover("&3Make sure to check Discord's &e#announcements &3channel and the home page for upcoming events!"));
 		line();
 		send(json("&3[+] &eEconomy related commands").command("/economy commands"));
